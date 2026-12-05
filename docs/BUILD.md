@@ -23,11 +23,11 @@
 :: PyInstaller 단일 EXE + Inno Setup 설치 파일 순차 자동 빌드
 build_exe.bat
 ```
-- **포터블 빌드 결과물**: `Release\DiskCleanupAuto_v1.7.0.exe` (단독 EXE) 및 `Release\WindowsDiskCleanup_Portable_v1.7.0.zip` (포터블 ZIP 패키지 — 다국어 리드미/문서/스케줄러 포함)
+- **포터블 빌드 결과물**: `Release\DiskCleanupAuto_v1.7.0.exe` (단독 EXE) 및 `Release\WindowsDiskCleanup_Portable_v1.7.0.zip` (포터블 ZIP 패키지 — 다국어 리드미/문서/스케줄러/`LICENSE_KO.txt` 포함)
 - **인스톨러 빌드 결과물**: `Release\WindowsDiskCleanup_Setup_v1.7.0.exe` (시스템에 Inno Setup 6 설치 시 자동 생성, 한/영/일 다국어 및 `installed.marker` 포함)
 - **무결성 체크섬**: `Release\SHA256SUMS.txt` (생성된 모든 아티팩트의 SHA-256 해시 자동 생성)
 - **적용 메타데이터**: `version_info.txt`에 명시된 버전(`1.7.0.0`), 제작자(`AhBiYout`), 저작권(`Copyright (c) 2026 AhBiYout. All rights reserved.`) 자동 임베드.
-- **자체 복구 소스 내장**: `build_exe.py` 내부 `DEFAULT_GUI_SOURCE`가 `disk_cleanup_gui.py`와 100% 동일하게 동기화되어 있으며, `tests/test_disk_cleanup.py`에서 일치를 검증합니다.
+- **자체 복구 및 엄격한 버전 일관성 검증**: `build_exe.py` 내부 `DEFAULT_GUI_SOURCE`가 `disk_cleanup_gui.py`와 100% 일치하며, `tests/test_disk_cleanup.py`가 빌드 소스 무결성 및 전체 파일(`version_info.txt`, `installer.iss`, `package.json`, 워크플로, 문서) 버전 동기화를 자동 검증합니다.
 
 ### 2.2 Inno Setup 설치 프로그램 단독 패키징
 Inno Setup 컴파일러(`ISCC.exe`)를 통해 배포용 설치 파일을 단독으로 생성할 수 있습니다:

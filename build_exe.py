@@ -268,8 +268,18 @@ TRANSLATIONS = {
         "prescan_summary": "💾 대상 드라이브: {drives} · 예상 확보: ~{est:.2f} GB (여유 {free:.1f} GB)",
         "preparing": "디스크 정리 작업을 준비하는 중...",
         "init_detail": "설정 플래그: {flag} ({count}개 항목)",
-        "settings_idle_title": "⚙ 환경설정 대기 중 (인스톨 모드)",
-        "settings_idle_detail": "설정을 저장하고 '저장 후 지금 실행'을 누르면 지정된 작업이 즉시 시작됩니다.",
+        "settings_idle_title": "⚙ 환경설정 모드 (메인 정리 실행 안 함)",
+        "settings_idle_detail": "설정을 저장하면 메인 정리 작업 없이 설정만 반영됩니다. 실행하려면 '지금 실행'을 누르세요.",
+        "autostart_wait_title": "⏳ 저장된 설정으로 자동 정리를 곧 시작합니다...",
+        "autostart_wait_detail": "상단 '⚙ 환경설정'을 클릭하면 메인 실행을 취소하고 설정만 저장할 수 있습니다.",
+        "btn_run_now": "▶ 지금 정리 실행",
+        "btn_pause": "⏸ 일시중지",
+        "btn_resume": "▶ 계속 진행",
+        "btn_stop": "⏹ 중지",
+        "paused_title": "⏸ 디스크 정리가 일시중지되었습니다",
+        "paused_detail": "'▶ 계속 진행'을 누르면 이어서 진행하고, '⏹ 중지'를 누르면 취소합니다.",
+        "stopped_title": "⏹ 사용자가 디스크 정리 작업을 중지했습니다",
+        "stopped_detail": "진행 중인 정리 작업이 중단되었습니다. 다시 시작하려면 '▶ 지금 정리 실행'을 누르세요.",
         "step1": "1단계: 관리자 권한 및 실행 환경 확인 완료",
         "step1_detail": "선택된 프로필과 대상 드라이브({drives}) 구성을 준비 중입니다...",
         "step2_start": "2단계: 레지스트리 정리 항목 ({count}개) 활성화 시작...",
@@ -391,8 +401,18 @@ TRANSLATIONS = {
         "prescan_summary": "💾 Drives: {drives} · Est. Reclaimable: ~{est:.2f} GB ({free:.1f} GB free)",
         "preparing": "Preparing disk cleanup tasks...",
         "init_detail": "Target Flag: {flag} ({count} items)",
-        "settings_idle_title": "⚙ Waiting in Settings Mode (Installed)",
-        "settings_idle_detail": "Adjust your preferences and click 'Save & Run Now' to start cleanup.",
+        "settings_idle_title": "⚙ Settings Mode (Main Cleanup Paused)",
+        "settings_idle_detail": "Save settings without running cleanup, or click 'Run Cleanup Now' when ready.",
+        "autostart_wait_title": "⏳ Auto-starting cleanup with saved preferences...",
+        "autostart_wait_detail": "Click '⚙ Settings' above to cancel cleanup and configure settings only.",
+        "btn_run_now": "▶ Run Cleanup Now",
+        "btn_pause": "⏸ Pause",
+        "btn_resume": "▶ Resume",
+        "btn_stop": "⏹ Stop",
+        "paused_title": "⏸ Disk cleanup is paused",
+        "paused_detail": "Click '▶ Resume' to continue or '⏹ Stop' to cancel cleanup.",
+        "stopped_title": "⏹ Disk cleanup stopped by user",
+        "stopped_detail": "Cleanup execution was halted. Click '▶ Run Cleanup Now' to start again.",
         "step1": "Step 1: Admin privileges and environment confirmed",
         "step1_detail": "Preparing selected profile and drives ({drives})...",
         "step2_start": "Step 2: Activating registry cleanup items ({count} items)...",
@@ -514,8 +534,18 @@ TRANSLATIONS = {
         "prescan_summary": "💾 対象ドライブ: {drives} · 削減見込: 約 {est:.2f} GB (空き {free:.1f} GB)",
         "preparing": "ディスククリーンアップの準備中...",
         "init_detail": "設定フラグ: {flag} ({count} 項目)",
-        "settings_idle_title": "⚙ 環境設定モード待機中 (インストール版)",
-        "settings_idle_detail": "設定を保存して「保存して今すぐ実行」をクリックすると開始します。",
+        "settings_idle_title": "⚙ 環境設定モード (メイン処理は実行しません)",
+        "settings_idle_detail": "クリーンアップを実行せずに設定のみ保存できます。実行する場合は「今すぐ実行」を押してください。",
+        "autostart_wait_title": "⏳ 保存済みの設定で自動クリーンアップを開始します...",
+        "autostart_wait_detail": "上部の「⚙ 環境設定」をクリックすると処理を中止し設定のみ保存できます。",
+        "btn_run_now": "▶ 今すぐ実行",
+        "btn_pause": "⏸ 一時停止",
+        "btn_resume": "▶ 再開",
+        "btn_stop": "⏹ 停止",
+        "paused_title": "⏸ ディスククリーンアップを一時停止しました",
+        "paused_detail": "「▶ 再開」で続行、または「⏹ 停止」で中止します。",
+        "stopped_title": "⏹ ユーザーによりクリーンアップが停止されました",
+        "stopped_detail": "処理が中断されました。やり直す場合は「▶ 今すぐ実行」をクリックしてください。",
         "step1": "ステップ1: 管理者権限と実行環境の確認完了",
         "step1_detail": "選択されたプロファイルと対象ドライブ ({drives}) を準備しています...",
         "step2_start": "ステップ2: レジストリクリーンアップ項目 ({count}件) の有効化を開始...",
@@ -764,6 +794,15 @@ def detect_runtime_mode(argv=None, base_dir=None):
                     pass
 
     return {"mode": "portable", "open_settings": False, "base_dir": bdir}
+
+
+def resolve_launch_action(runtime_ctx):
+    """감지된 런타임 컨텍스트에 따라 초기 실행 흐름을 결정합니다."""
+    if isinstance(runtime_ctx, dict) and runtime_ctx.get("open_settings"):
+        return "standalone_settings"
+    if isinstance(runtime_ctx, dict) and runtime_ctx.get("mode") == "installed":
+        return "installed_autostart"
+    return "portable_autostart"
 
 
 def get_installed_config_path():
@@ -1195,7 +1234,7 @@ def get_cleanmgr_hwnds(target_pid):
     return hwnds
 
 
-def monitor_and_wait_cleanmgr(proc, update_status_cb, max_timeout_sec=1800):
+def monitor_and_wait_cleanmgr(proc, update_status_cb, max_timeout_sec=1800, stop_check_cb=None):
     _init_win32_types()
     start_time = time.time()
     pid = proc.pid
@@ -1216,6 +1255,12 @@ def monitor_and_wait_cleanmgr(proc, update_status_cb, max_timeout_sec=1800):
 
     try:
         while True:
+            if stop_check_cb and stop_check_cb():
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+                break
             elapsed = time.time() - start_time
             if elapsed >= max_timeout_sec:
                 try:
@@ -1281,9 +1326,78 @@ def monitor_and_wait_cleanmgr(proc, update_status_cb, max_timeout_sec=1800):
         refresh_windows_shell()
 
 
-def kill_lingering_cleanmgr():
+_active_child_procs = set()
+_active_child_procs_lock = threading.Lock()
+
+
+def _register_child_proc(proc):
+    if proc is not None:
+        with _active_child_procs_lock:
+            _active_child_procs.add(proc)
+
+
+def _unregister_child_proc(proc):
+    if proc is not None:
+        with _active_child_procs_lock:
+            _active_child_procs.discard(proc)
+
+
+def _run_interruptible_tool(cmd, timeout_sec=60, stop_check_cb=None):
+    """외부 Windows 시스템 도구를 추적 가능·중단 가능하게 실행합니다."""
+    if os.name != "nt":
+        return False
+    creation_flags = 0x08000000
+    start_t = time.time()
+    proc = None
     try:
-        creation_flags = 0x08000000 if os.name == "nt" else 0
+        proc = subprocess.Popen(
+            cmd,
+            shell=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=creation_flags,
+        )
+        _register_child_proc(proc)
+        while proc.poll() is None:
+            if stop_check_cb and stop_check_cb():
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+                return False
+            if (time.time() - start_t) >= timeout_sec:
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+                return False
+            time.sleep(0.25)
+        return proc.returncode == 0
+    except Exception:
+        return False
+    finally:
+        _unregister_child_proc(proc)
+
+
+def kill_lingering_cleanmgr():
+    creation_flags = 0x08000000 if os.name == "nt" else 0
+    with _active_child_procs_lock:
+        active_snapshot = list(_active_child_procs)
+    for p in active_snapshot:
+        try:
+            if p.poll() is None:
+                if os.name == "nt" and getattr(p, "pid", None):
+                    subprocess.run(
+                        [_sys32_exe("taskkill.exe"), "/F", "/PID", str(p.pid), "/T"],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        creationflags=creation_flags,
+                        timeout=4,
+                    )
+                p.terminate()
+        except Exception:
+            pass
+    try:
         for target_proc in ("cleanmgr.exe",):
             subprocess.run(
                 [_sys32_exe("taskkill.exe"), "/F", "/IM", target_proc, "/T"],
@@ -1297,24 +1411,22 @@ def kill_lingering_cleanmgr():
     refresh_windows_shell()
 
 
-def run_storage_sense_cleanup(keyed_ui_cb=None):
+def run_storage_sense_cleanup(keyed_ui_cb=None, stop_check_cb=None, pause_wait_cb=None):
     """Windows 11 Storage Sense SilentCleanup 및 배달 최적화/임시 캐시를 안전하게 정리합니다."""
     if keyed_ui_cb:
         keyed_ui_cb("storage_sense_title", None, "storage_sense_detail", None)
     if os.name != "nt":
         return
-    creation_flags = 0x08000000
     # 1) Windows 내장 Storage Sense SilentCleanup 예약 작업 실행 (있을 경우)
-    try:
-        subprocess.run(
-            [_sys32_exe("schtasks.exe"), "/run", "/tn", r"\Microsoft\Windows\DiskCleanup\SilentCleanup"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=creation_flags,
-            timeout=15,
-        )
-    except Exception:
-        pass
+    _run_interruptible_tool(
+        [_sys32_exe("schtasks.exe"), "/run", "/tn", r"\Microsoft\Windows\DiskCleanup\SilentCleanup"],
+        timeout_sec=15,
+        stop_check_cb=stop_check_cb,
+    )
+    if stop_check_cb and stop_check_cb():
+        return
+    if pause_wait_cb and pause_wait_cb():
+        return
 
     # 2) Delivery Optimization 캐시 및 시스템 임시 디렉터리 안전 정리 (잠긴 파일은 건너뜀)
     win_dir = os.environ.get("SystemRoot", r"C:\Windows")
@@ -1324,13 +1436,20 @@ def run_storage_sense_cleanup(keyed_ui_cb=None):
         os.path.join(win_dir, "ServiceProfiles", "NetworkService", "AppData", "Local", "Microsoft", "Windows", "DeliveryOptimization", "Cache"),
     ]
     for td in temp_targets:
+        if stop_check_cb and stop_check_cb():
+            return
+        if pause_wait_cb and pause_wait_cb():
+            return
         if not td or not os.path.isdir(td):
             continue
         try:
             for entry in os.scandir(td):
+                if stop_check_cb and stop_check_cb():
+                    return
+                if pause_wait_cb and pause_wait_cb():
+                    return
                 try:
                     if entry.is_dir(follow_symlinks=False):
-                        import shutil
                         shutil.rmtree(entry.path, ignore_errors=True)
                     else:
                         os.remove(entry.path)
@@ -1340,13 +1459,14 @@ def run_storage_sense_cleanup(keyed_ui_cb=None):
             pass
 
 
-def run_dism_component_cleanup(keyed_ui_cb=None, max_timeout_sec=900):
+def run_dism_component_cleanup(keyed_ui_cb=None, max_timeout_sec=900, stop_check_cb=None):
     """Windows 11 WinSxS 컴포넌트 저장소 안전 정리 (Dism.exe /StartComponentCleanup)"""
     if os.name != "nt":
         return False
     dism_exe = _sys32_exe("Dism.exe")
     creation_flags = 0x08000000
     start_t = time.time()
+    proc = None
     try:
         proc = subprocess.Popen(
             [dism_exe, "/Online", "/Cleanup-Image", "/StartComponentCleanup", "/Quiet"],
@@ -1355,7 +1475,14 @@ def run_dism_component_cleanup(keyed_ui_cb=None, max_timeout_sec=900):
             stderr=subprocess.DEVNULL,
             creationflags=creation_flags,
         )
+        _register_child_proc(proc)
         while proc.poll() is None:
+            if stop_check_cb and stop_check_cb():
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+                return False
             elapsed = time.time() - start_t
             if elapsed >= max_timeout_sec:
                 try:
@@ -1369,6 +1496,8 @@ def run_dism_component_cleanup(keyed_ui_cb=None, max_timeout_sec=900):
         return proc.returncode == 0
     except Exception:
         return False
+    finally:
+        _unregister_child_proc(proc)
 
 
 _exit_started = [False]
@@ -1445,43 +1574,44 @@ def scan_windows_old_safety(windows_old_dir=None, max_samples=15, count_cap=500)
     return (total_count > 0, total_count, sample_paths)
 
 
-def force_purge_windows_old(update_ui_cb=None, keyed_ui_cb=None):
+def force_purge_windows_old(update_ui_cb=None, keyed_ui_cb=None, stop_check_cb=None, pause_wait_cb=None):
     def _emit(s_key, d_key, s_kw=None, d_kw=None):
         if keyed_ui_cb:
             keyed_ui_cb(s_key, s_kw, d_key, d_kw)
         elif update_ui_cb:
             update_ui_cb(tr(s_key, **(s_kw or {})), tr(d_key, **(d_kw or {})))
 
+    def _aborted():
+        if stop_check_cb and stop_check_cb():
+            return True
+        if pause_wait_cb and pause_wait_cb():
+            return True
+        return False
+
     target_dir = WINDOWS_OLD_DIR
     if not os.path.exists(target_dir):
         return (True, tr("winold_not_found", path=target_dir))
 
-    creation_flags = 0x08000000 if os.name == "nt" else 0
-    _emit("winold_p1", "winold_p1_detail", d_kw={"path": target_dir})
+    if _aborted():
+        return (False, tr("stopped_title"))
 
-    try:
-        subprocess.run(
-            [_sys32_exe("takeown.exe"), "/F", target_dir, "/A", "/R", "/D", "Y"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=creation_flags,
-            timeout=180,
-        )
-    except Exception:
-        pass
+    _emit("winold_p1", "winold_p1_detail", d_kw={"path": target_dir})
+    _run_interruptible_tool(
+        [_sys32_exe("takeown.exe"), "/F", target_dir, "/A", "/R", "/D", "Y"],
+        timeout_sec=180,
+        stop_check_cb=stop_check_cb,
+    )
+    if _aborted():
+        return (False, tr("stopped_title"))
 
     _emit("winold_p2", "winold_p2_detail")
-
-    try:
-        subprocess.run(
-            [_sys32_exe("icacls.exe"), target_dir, "/grant", "*S-1-5-32-544:F", "/T", "/C", "/Q"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=creation_flags,
-            timeout=240,
-        )
-    except Exception:
-        pass
+    _run_interruptible_tool(
+        [_sys32_exe("icacls.exe"), target_dir, "/grant", "*S-1-5-32-544:F", "/T", "/C", "/Q"],
+        timeout_sec=240,
+        stop_check_cb=stop_check_cb,
+    )
+    if _aborted():
+        return (False, tr("stopped_title"))
 
     _emit("winold_p3", "winold_p3_detail")
 
@@ -1490,32 +1620,20 @@ def force_purge_windows_old(update_ui_cb=None, keyed_ui_cb=None):
         [attrib_exe, "-r", "-a", "-s", "-h", target_dir],
         [attrib_exe, "-r", "-a", "-s", "-h", f"{target_dir}\\*.*", "/s", "/d"],
     ):
-        try:
-            subprocess.run(
-                attrib_cmd,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                creationflags=creation_flags,
-                timeout=60,
-            )
-        except Exception:
-            pass
+        _run_interruptible_tool(attrib_cmd, timeout_sec=60, stop_check_cb=stop_check_cb)
+        if _aborted():
+            return (False, tr("stopped_title"))
 
-    try:
-        subprocess.run(
-            [_sys32_exe("cmd.exe"), "/c", "rd", "/s", "/q", target_dir],
-            shell=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=creation_flags,
-            timeout=180,
-        )
-    except Exception:
-        pass
+    _run_interruptible_tool(
+        [_sys32_exe("cmd.exe"), "/c", "rd", "/s", "/q", target_dir],
+        timeout_sec=180,
+        stop_check_cb=stop_check_cb,
+    )
+    if _aborted():
+        return (False, tr("stopped_title"))
 
     if os.path.exists(target_dir):
         try:
-            import shutil
             ext_target = f"\\\\?\\{os.path.abspath(target_dir)}" if os.name == "nt" else target_dir
 
             def _on_rm_error(func, path_arg, _exc_info=None):
@@ -1572,7 +1690,7 @@ def _clamp_modal_geometry(root, dialog, dlg_w, dlg_h):
     scr_w = dialog.winfo_screenwidth()
     scr_h = dialog.winfo_screenheight()
     try:
-        is_minimized = root.state() == "iconic" or root.winfo_rootx() < -1000
+        is_minimized = root is None or root.state() in ("iconic", "withdrawn") or root.winfo_rootx() < -1000
     except Exception:
         is_minimized = True
     if is_minimized:
@@ -1682,6 +1800,67 @@ def show_safeguard_files_dialog(root, sample_paths, total_count):
         _safeguard_dialog_open[0] = False
 
 
+class CleanupControl:
+    """실행 중인 디스크 정리 파이프라인의 일시중지(Pause/Resume) 및 중지(Stop) 상태 제어기"""
+
+    def __init__(self):
+        self._cond = threading.Condition()
+        self._paused = False
+        self._stopped = False
+
+    def is_paused(self):
+        with self._cond:
+            return self._paused and not self._stopped
+
+    def is_stopped(self):
+        with self._cond:
+            return self._stopped
+
+    def request_pause(self):
+        with self._cond:
+            if not self._stopped:
+                self._paused = True
+                self._cond.notify_all()
+
+    def request_resume(self):
+        with self._cond:
+            self._paused = False
+            self._cond.notify_all()
+
+    def toggle_pause(self):
+        with self._cond:
+            if self._stopped:
+                return False
+            self._paused = not self._paused
+            self._cond.notify_all()
+            return self._paused
+
+    def request_stop(self):
+        with self._cond:
+            self._stopped = True
+            self._paused = False
+            self._cond.notify_all()
+
+    def reset(self):
+        with self._cond:
+            self._stopped = False
+            self._paused = False
+            self._cond.notify_all()
+
+    def wait_if_paused(self, poll_interval=0.15, extra_stop_fn=None):
+        """일시중지 동안 대기하며, 중지 요청 또는 stale 조건 시 True를 반환합니다."""
+        with self._cond:
+            while self._paused and not self._stopped:
+                if extra_stop_fn and extra_stop_fn():
+                    return True
+                self._cond.wait(timeout=poll_interval)
+            if self._stopped:
+                return True
+            if extra_stop_fn and extra_stop_fn():
+                return True
+            return False
+
+
 # =============================================================================
 # 7. 메인 정리 실행 파이프라인
 # =============================================================================
@@ -1699,20 +1878,30 @@ def perform_cleanup(
     safeguard_cb=None,
     run_generation=None,
     my_gen=0,
+    control=None,
 ):
     prof = normalize_profile_config(profile) if profile is not None else get_portable_safe_profile()
     target_drives = resolve_target_drives(prof)
     drives_str = ", ".join(d.rstrip("\\") for d in target_drives)
 
     def _stale():
-        return run_generation is not None and run_generation[0] != my_gen
+        gen_mismatch = run_generation is not None and run_generation[0] != my_gen
+        ctrl_stopped = control is not None and control.is_stopped()
+        return gen_mismatch or ctrl_stopped
+
+    def _wait_paused_or_stopped():
+        if _stale():
+            return True
+        if control is not None:
+            return control.wait_if_paused(extra_stop_fn=_stale)
+        return False
 
     def update_ui(status_text, detail_text=""):
-        if _stale():
+        if _stale() or (control is not None and control.is_paused()):
             return
 
         def _apply():
-            if _stale():
+            if _stale() or (control is not None and control.is_paused()):
                 return
             try:
                 status_label.config(text=status_text)
@@ -1743,6 +1932,8 @@ def perform_cleanup(
         update_ui(s_txt, d_txt)
 
     def registry_log(idx, total, item, status):
+        if _wait_paused_or_stopped():
+            return
         detail_text = f"HKLM VolumeCaches\\{item} ({FLAG_NAME}=2) [{status}]"
         update_ui_keyed("step2_reg", {"idx": idx, "total": total}, raw_detail=detail_text)
         time.sleep(0.02)
@@ -1765,11 +1956,14 @@ def perform_cleanup(
         if work_started_flag is not None:
             work_started_flag[0] = True
 
+        if _wait_paused_or_stopped():
+            return
+
         # [1단계] 관리자 권한 및 실행 환경 확인
         time.sleep(0.2)
         update_ui_keyed("step1", detail_key="step1_detail", detail_kw={"drives": drives_str})
         time.sleep(0.35)
-        if _stale():
+        if _wait_paused_or_stopped():
             return
 
         # [2단계] 레지스트리 VolumeCaches StateFlags 항목 등록
@@ -1785,7 +1979,7 @@ def perform_cleanup(
             "step2_done_detail",
         )
         time.sleep(0.5)
-        if _stale():
+        if _wait_paused_or_stopped():
             return
 
         # [3단계] 멀티 드라이브 휴지통 + cleanmgr + Storage Sense + DISM 순차 실행
@@ -1802,6 +1996,9 @@ def perform_cleanup(
             try:
                 update_ui_keyed("recycle_title", detail_key="recycle_detail", detail_kw={"drives": drives_str})
                 for drv in target_drives:
+                    if _wait_paused_or_stopped():
+                        stop_periodic_shell_refresher()
+                        return
                     try:
                         ctypes.windll.shell32.SHEmptyRecycleBinW(None, drv, 7)
                     except Exception:
@@ -1809,6 +2006,10 @@ def perform_cleanup(
                 time.sleep(0.4)
             except Exception as e:
                 print(f"SHEmptyRecycleBinW error: {e}")
+
+        if _wait_paused_or_stopped():
+            stop_periodic_shell_refresher()
+            return
 
         if configured > 0 and os.name == "nt" and not _stale():
             cleanmgr_cmd = [_sys32_exe("cleanmgr.exe"), f"/sagerun:{SAGESET_ID}"]
@@ -1840,19 +2041,31 @@ def perform_cleanup(
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
-                monitor_and_wait_cleanmgr(proc, on_cleanmgr_progress, max_timeout_sec=1800)
+                _register_child_proc(proc)
+                try:
+                    monitor_and_wait_cleanmgr(proc, on_cleanmgr_progress, max_timeout_sec=1800, stop_check_cb=_stale)
+                finally:
+                    _unregister_child_proc(proc)
             except Exception as e:
                 print(f"cleanmgr error: {e}")
 
+        if _wait_paused_or_stopped():
+            stop_periodic_shell_refresher()
+            return
+
         if prof.get("enable_storage_sense_cache", True) and not _stale():
-            run_storage_sense_cleanup(keyed_ui_cb=update_ui_keyed)
+            run_storage_sense_cleanup(keyed_ui_cb=update_ui_keyed, stop_check_cb=_stale, pause_wait_cb=_wait_paused_or_stopped)
             time.sleep(0.25)
+
+        if _wait_paused_or_stopped():
+            stop_periodic_shell_refresher()
+            return
 
         if prof.get("enable_dism_cleanup", True) and not _stale():
-            run_dism_component_cleanup(keyed_ui_cb=update_ui_keyed, max_timeout_sec=900)
+            run_dism_component_cleanup(keyed_ui_cb=update_ui_keyed, max_timeout_sec=900, stop_check_cb=_stale)
             time.sleep(0.25)
 
-        if _stale():
+        if _wait_paused_or_stopped():
             stop_periodic_shell_refresher()
             return
 
@@ -1861,11 +2074,15 @@ def perform_cleanup(
         kill_lingering_cleanmgr()
         stop_periodic_shell_refresher()
         time.sleep(0.3)
+        if _wait_paused_or_stopped():
+            return
 
         # Windows.old 개인 파일 안전 가드레일(목록 표시 + 안전 건너뛰기) & 강제 정리
         if prof.get("enable_windows_old_cleanup", True) and os.path.exists(WINDOWS_OLD_DIR):
             update_ui_keyed("winold_scan", detail_key="winold_scan_detail", detail_kw={"path": WINDOWS_OLD_DIR})
             has_user_files, u_count, u_samples = scan_windows_old_safety()
+            if _wait_paused_or_stopped():
+                return
             if has_user_files:
                 preview_names = ", ".join(os.path.basename(p) for p in u_samples[:2])
                 if len(u_samples) > 2 or u_count > 2:
@@ -1883,10 +2100,14 @@ def perform_cleanup(
                         pass
                 time.sleep(1.5)
             else:
-                force_purge_windows_old(keyed_ui_cb=update_ui_keyed)
+                force_purge_windows_old(
+                    keyed_ui_cb=update_ui_keyed,
+                    stop_check_cb=_stale,
+                    pause_wait_cb=_wait_paused_or_stopped,
+                )
                 time.sleep(0.5)
 
-        if _stale():
+        if _wait_paused_or_stopped():
             return
 
         # [5단계] 디스크 정리 완료 및 자동 종료
@@ -1927,10 +2148,13 @@ def perform_cleanup(
         except Exception:
             pass
 
+        s_t_init, d_t_init = _format_step5_texts(local_step5)
+        update_ui(s_t_init, d_t_init)
+
         protected_widgets = set(interactive_widgets or ())
 
         def on_mouse_action(event=None):
-            if _stale() or _any_modal_open():
+            if _stale() or _any_modal_open() or (control is not None and control.is_paused()):
                 return
             if event is not None:
                 is_enter = getattr(event, "type", None) == tk.EventType.Enter or str(getattr(event, "type", "")) == "7"
@@ -1957,12 +2181,12 @@ def perform_cleanup(
         for remaining in range(auto_close_wait, 0, -1):
             if is_closing[0] or _stale():
                 break
-            while _any_modal_open() and not is_closing[0] and not _stale() and not _exit_started[0]:
-                if not local_step5.get("waiting_dialog"):
+            while (_any_modal_open() or (control is not None and control.is_paused())) and not is_closing[0] and not _stale() and not _exit_started[0]:
+                if not local_step5.get("waiting_dialog") and not (control is not None and control.is_paused()):
                     local_step5["waiting_dialog"] = True
                     s_t, d_t = _format_step5_texts(local_step5)
                     update_ui(s_t, d_t)
-                time.sleep(0.4)
+                time.sleep(0.25)
             if _stale() or is_closing[0]:
                 break
             local_step5["waiting_dialog"] = False
@@ -1975,8 +2199,8 @@ def perform_cleanup(
             local_step5["waiting_dialog"] = True
             s_t, d_t = _format_step5_texts(local_step5)
             update_ui(s_t, d_t)
-        while _any_modal_open() and not is_closing[0] and not _stale() and not _exit_started[0]:
-            time.sleep(0.4)
+        while (_any_modal_open() or (control is not None and control.is_paused())) and not is_closing[0] and not _stale() and not _exit_started[0]:
+            time.sleep(0.25)
 
     except Exception as e:
         _periodic_refresh_flag[0] = False
@@ -1999,19 +2223,36 @@ def perform_cleanup(
 # =============================================================================
 # 8. 환경설정 & 예약 스케줄 통합 관리 모달 (인스톨 모드 전용)
 # =============================================================================
-def show_settings_dialog(root, active_profile, on_saved_cb=None):
+def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=False):
     """인스톨 모드 환경설정(정리 항목, 드라이브, 동작, Windows 작업 스케줄러) 모달"""
     if _exit_started[0] or _settings_dialog_open[0]:
         return
     try:
         _last_ui_interaction[0] = time.time()
         _settings_dialog_open[0] = True
+        run_now_requested = [False]
         dialog = tk.Toplevel(root)
         dialog.title(tr("set_win_title"))
         dialog.resizable(False, False)
         dialog.configure(bg="#f8fafc")
         dialog.attributes("-topmost", True)
-        dialog.transient(root)
+        if not standalone:
+            dialog.transient(root)
+        else:
+            base_dir = get_app_base_dir()
+            bundle_dir = getattr(sys, "_MEIPASS", base_dir)
+            for ic in (
+                os.path.join(bundle_dir, "assets", "app.ico"),
+                os.path.join(bundle_dir, "app.ico"),
+                os.path.join(base_dir, "assets", "app.ico"),
+                os.path.join(base_dir, "app.ico"),
+            ):
+                if os.path.exists(ic):
+                    try:
+                        dialog.iconbitmap(ic)
+                        break
+                    except Exception:
+                        pass
         dialog.grab_set()
 
         def close_dlg():
@@ -2025,6 +2266,8 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None):
                 dialog.destroy()
             except Exception:
                 pass
+            if standalone and not run_now_requested[0]:
+                force_cleanup_and_exit(root)
 
         def on_destroy(event):
             if event.widget is dialog:
@@ -2220,6 +2463,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None):
             if on_saved_cb:
                 on_saved_cb(new_cfg, run_now=run_now)
             if run_now:
+                run_now_requested[0] = True
                 close_dlg()
 
         tk.Button(btn_row, text=tr("set_btn_reset"), font=("Segoe UI", 8), bg="#e2e8f0", fg="#334155", relief="flat", padx=10, pady=5, command=_do_reset, cursor="hand2").pack(side="left")
@@ -2268,7 +2512,7 @@ def main():
             except Exception:
                 pass
 
-    win_w, win_h = 520, 385
+    win_w, win_h = 520, 425
     root.geometry(f"{win_w}x{win_h}")
     root.resizable(False, False)
 
@@ -2339,6 +2583,8 @@ def main():
 
     work_started = [False]
     run_generation = [0]
+    cleanup_ctrl = CleanupControl()
+    stopped_by_user = [False]
     active_ui_state = {"render_fn": None}
     step5_info = {
         "done": False,
@@ -2361,9 +2607,14 @@ def main():
     )
     dev_label.pack(pady=(0, 6))
 
+    launch_action = resolve_launch_action(runtime_ctx)
+    is_standalone_settings = launch_action == "standalone_settings"
+    if is_standalone_settings:
+        root.withdraw()
+
     status_label = tk.Label(
         container,
-        text=tr("settings_idle_title") if runtime_ctx["open_settings"] else tr("preparing"),
+        text=tr("settings_idle_title") if is_standalone_settings else (tr("autostart_wait_title") if is_installed_mode else tr("preparing")),
         font=("Segoe UI", 10, "bold"),
         fg="#2563eb",
         bg=card_color,
@@ -2373,7 +2624,7 @@ def main():
 
     detail_label = tk.Label(
         container,
-        text=tr("settings_idle_detail") if runtime_ctx["open_settings"] else tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"])),
+        text=tr("settings_idle_detail") if is_standalone_settings else (tr("autostart_wait_detail") if is_installed_mode else tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"]))),
         font=("Segoe UI", 8),
         fg="#64748b",
         bg=card_color,
@@ -2382,6 +2633,8 @@ def main():
     detail_label.pack(pady=2)
 
     guard_btn_holder = [None]
+    pending_autostart_id = [None]
+    paused_in_settings_mode = [is_standalone_settings]
 
     def _on_safeguard_detected(samples, count):
         safeguard_state["samples"] = samples
@@ -2410,8 +2663,41 @@ def main():
 
     progress = ttk.Progressbar(container, length=460, mode="indeterminate")
     progress.pack(pady=8)
-    if not runtime_ctx["open_settings"]:
+    if not is_standalone_settings:
         progress.start(10)
+
+    ctrl_frame = tk.Frame(container, bg=card_color)
+    ctrl_frame.pack(pady=(2, 4))
+
+    def _sync_control_buttons(active_pipeline, paused=False):
+        try:
+            if active_pipeline:
+                btn_run_now.pack_forget()
+                btn_pause.config(
+                    state="normal",
+                    text=tr("btn_resume") if paused else tr("btn_pause"),
+                    bg="#059669" if paused else "#d97706",
+                )
+                btn_stop.config(
+                    state="normal",
+                    text=tr("btn_stop"),
+                    bg="#dc2626",
+                )
+            else:
+                btn_pause.config(
+                    state="disabled",
+                    text=tr("btn_pause"),
+                    bg="#94a3b8",
+                )
+                btn_stop.config(
+                    state="disabled",
+                    text=tr("btn_stop"),
+                    bg="#94a3b8",
+                )
+                btn_run_now.config(text=tr("btn_run_now"))
+                btn_run_now.pack(side="left")
+        except Exception:
+            pass
 
     def _render_prescan_banner():
         rep = prescan_data.get("report")
@@ -2428,17 +2714,36 @@ def main():
         _render_prescan_banner()
 
     def _start_cleanup_worker():
+        _last_ui_interaction[0] = time.time()
+        if pending_autostart_id[0] is not None:
+            try:
+                root.after_cancel(pending_autostart_id[0])
+            except Exception:
+                pass
+            pending_autostart_id[0] = None
+        cleanup_ctrl.reset()
+        stopped_by_user[0] = False
+        paused_in_settings_mode[0] = False
         run_generation[0] += 1
         my_gen = run_generation[0]
         step5_info["done"] = False
+        active_ui_state["render_fn"] = None
         safeguard_state["samples"] = []
         safeguard_state["count"] = 0
         try:
+            root.unbind("<Enter>")
+            root.unbind("<Button-1>")
+        except Exception:
+            pass
+        try:
             guard_btn.pack_forget()
+            status_label.config(text=tr("preparing"), fg="#2563eb")
+            detail_label.config(text=tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"])))
             progress.config(mode="indeterminate", value=0)
             progress.start(10)
         except Exception:
             pass
+        _sync_control_buttons(True, paused=False)
         worker = threading.Thread(
             target=perform_cleanup,
             args=(
@@ -2455,17 +2760,201 @@ def main():
                 _on_safeguard_detected,
                 run_generation,
                 my_gen,
+                cleanup_ctrl,
             ),
             daemon=True,
         )
         worker.start()
 
+    def _toggle_pause():
+        _last_ui_interaction[0] = time.time()
+        if stopped_by_user[0] or paused_in_settings_mode[0]:
+            return
+        if pending_autostart_id[0] is not None:
+            try:
+                root.after_cancel(pending_autostart_id[0])
+            except Exception:
+                pass
+            pending_autostart_id[0] = None
+            cleanup_ctrl.request_pause()
+            try:
+                progress.stop()
+                status_label.config(text=tr("paused_title"), fg="#d97706")
+                detail_label.config(text=tr("paused_detail"))
+            except Exception:
+                pass
+            _sync_control_buttons(True, paused=True)
+            return
+
+        if cleanup_ctrl.is_paused() and not work_started[0]:
+            _start_cleanup_worker()
+            return
+
+        now_paused = cleanup_ctrl.toggle_pause()
+        if now_paused:
+            try:
+                progress.stop()
+                status_label.config(text=tr("paused_title"), fg="#d97706")
+                detail_label.config(text=tr("paused_detail"))
+            except Exception:
+                pass
+            _sync_control_buttons(True, paused=True)
+        else:
+            _sync_control_buttons(True, paused=False)
+            try:
+                status_label.config(fg="#2563eb")
+                if step5_info["done"]:
+                    s_txt, d_txt = _format_step5_texts(step5_info)
+                    status_label.config(text=s_txt)
+                    detail_label.config(text=d_txt)
+                else:
+                    progress.start(10)
+                    render_fn = active_ui_state.get("render_fn")
+                    if render_fn is not None:
+                        s_txt, d_txt = render_fn()
+                        status_label.config(text=s_txt)
+                        if d_txt:
+                            detail_label.config(text=d_txt)
+                    else:
+                        status_label.config(text=tr("preparing"))
+                        detail_label.config(text=tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"])))
+            except Exception:
+                pass
+
+    def _stop_cleanup():
+        _last_ui_interaction[0] = time.time()
+        if pending_autostart_id[0] is not None:
+            try:
+                root.after_cancel(pending_autostart_id[0])
+            except Exception:
+                pass
+            pending_autostart_id[0] = None
+        stopped_by_user[0] = True
+        paused_in_settings_mode[0] = False
+        cleanup_ctrl.request_stop()
+        run_generation[0] += 1
+        work_started[0] = False
+        step5_info["done"] = False
+        active_ui_state["render_fn"] = None
+        _periodic_refresh_flag[0] = False
+        threading.Thread(target=kill_lingering_cleanmgr, daemon=True).start()
+        try:
+            root.unbind("<Enter>")
+            root.unbind("<Button-1>")
+        except Exception:
+            pass
+        try:
+            progress.stop()
+            progress.config(mode="determinate", value=0)
+            status_label.config(text=tr("stopped_title"), fg="#dc2626")
+            detail_label.config(text=tr("stopped_detail"))
+        except Exception:
+            pass
+        _sync_control_buttons(False)
+
+    btn_pause = tk.Button(
+        ctrl_frame,
+        text=tr("btn_pause"),
+        font=("Segoe UI", 8, "bold"),
+        bg="#d97706",
+        fg="white",
+        disabledforeground="#f8fafc",
+        relief="flat",
+        padx=12,
+        pady=4,
+        cursor="hand2",
+        command=_toggle_pause,
+    )
+    btn_pause.pack(side="left", padx=(0, 6))
+
+    btn_stop = tk.Button(
+        ctrl_frame,
+        text=tr("btn_stop"),
+        font=("Segoe UI", 8, "bold"),
+        bg="#dc2626",
+        fg="white",
+        disabledforeground="#f8fafc",
+        relief="flat",
+        padx=12,
+        pady=4,
+        cursor="hand2",
+        command=_stop_cleanup,
+    )
+    btn_stop.pack(side="left", padx=(0, 6))
+
+    btn_run_now = tk.Button(
+        ctrl_frame,
+        text=tr("btn_run_now"),
+        font=("Segoe UI", 8, "bold"),
+        bg="#2563eb",
+        fg="white",
+        relief="flat",
+        padx=12,
+        pady=4,
+        cursor="hand2",
+        command=_start_cleanup_worker,
+    )
+    if is_standalone_settings:
+        _sync_control_buttons(False)
+    else:
+        _sync_control_buttons(True, paused=False)
+
+    def _halt_cleanup_for_settings():
+        if pending_autostart_id[0] is not None:
+            try:
+                root.after_cancel(pending_autostart_id[0])
+            except Exception:
+                pass
+            pending_autostart_id[0] = None
+        paused_in_settings_mode[0] = True
+        stopped_by_user[0] = False
+        cleanup_ctrl.request_stop()
+        run_generation[0] += 1
+        work_started[0] = False
+        step5_info["done"] = False
+        active_ui_state["render_fn"] = None
+        _periodic_refresh_flag[0] = False
+        threading.Thread(target=kill_lingering_cleanmgr, daemon=True).start()
+        try:
+            root.unbind("<Enter>")
+            root.unbind("<Button-1>")
+        except Exception:
+            pass
+        try:
+            progress.stop()
+            progress.config(mode="determinate", value=0)
+            guard_btn.pack_forget()
+            status_label.config(text=tr("settings_idle_title"), fg="#2563eb")
+            detail_label.config(text=tr("settings_idle_detail"))
+        except Exception:
+            pass
+        _sync_control_buttons(False)
+
     btn_settings = None
     if is_installed_mode:
         def _on_settings_saved(new_cfg, run_now=False):
             profile_holder[0] = new_cfg
+
+            def _refresh_prescan():
+                try:
+                    drvs = resolve_target_drives(new_cfg)
+                    rep = estimate_reclaimable_space(drvs, new_cfg)
+                    root.after(0, lambda r=rep: _on_prescan_ready(r))
+                except Exception:
+                    pass
+
+            threading.Thread(target=_refresh_prescan, daemon=True).start()
             if run_now:
+                try:
+                    root.deiconify()
+                    root.lift()
+                except Exception:
+                    pass
                 _start_cleanup_worker()
+
+        def _open_settings_from_main():
+            _halt_cleanup_for_settings()
+            show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=False)
 
         btn_settings = tk.Button(
             header_frame,
@@ -2477,7 +2966,7 @@ def main():
             padx=8,
             pady=2,
             cursor="hand2",
-            command=lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved),
+            command=_open_settings_from_main,
         )
         btn_settings.pack(side="right", padx=(4, 0))
 
@@ -2516,6 +3005,7 @@ def main():
 
     interactive_widgets = {
         header_frame, lang_combo, prescan_label, mode_badge, guard_btn,
+        ctrl_frame, btn_pause, btn_stop, btn_run_now,
         footer_frame, sep_label, sep_label2,
         affiliation_label, btn_releases, btn_blog, btn_github,
     }
@@ -2537,14 +3027,27 @@ def main():
         mode_badge.config(text=tr("mode_installed") if is_installed_mode else tr("mode_portable"))
         if btn_settings is not None:
             btn_settings.config(text=tr("btn_settings"))
+        if stopped_by_user[0] or paused_in_settings_mode[0]:
+            _sync_control_buttons(False)
+        else:
+            _sync_control_buttons(True, paused=cleanup_ctrl.is_paused())
         _render_prescan_banner()
         if safeguard_state["count"] > 0:
             guard_btn.config(text=tr("winold_guard_btn", count=safeguard_state["count"]))
 
-        if not work_started[0]:
-            if runtime_ctx["open_settings"]:
+        if cleanup_ctrl.is_paused():
+            status_label.config(text=tr("paused_title"))
+            detail_label.config(text=tr("paused_detail"))
+        elif stopped_by_user[0]:
+            status_label.config(text=tr("stopped_title"))
+            detail_label.config(text=tr("stopped_detail"))
+        elif not work_started[0]:
+            if paused_in_settings_mode[0]:
                 status_label.config(text=tr("settings_idle_title"))
                 detail_label.config(text=tr("settings_idle_detail"))
+            elif is_installed_mode:
+                status_label.config(text=tr("autostart_wait_title"))
+                detail_label.config(text=tr("autostart_wait_detail"))
             else:
                 status_label.config(text=tr("preparing"))
                 detail_label.config(text=tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"])))
@@ -2570,18 +3073,25 @@ def main():
     lang_combo.bind("<<ComboboxSelected>>", on_lang_change)
     lang_combo.bind("<Button-1>", lambda e: _last_ui_interaction.__setitem__(0, time.time()))
 
-    if profile_holder[0].get("check_updates", True):
+    if profile_holder[0].get("check_updates", True) and not is_standalone_settings:
         check_github_update_realtime(root, is_installed_mode=is_installed_mode)
 
-    if runtime_ctx["open_settings"] and is_installed_mode:
-        # 설정 바로가기 실행 시: 사전 용량 스캔만 먼저 수행하고 설정 창을 즉시 연다
-        def _bg_prescan():
-            drvs = resolve_target_drives(profile_holder[0])
-            rep = estimate_reclaimable_space(drvs, profile_holder[0])
+    def _bg_prescan():
+        drvs = resolve_target_drives(profile_holder[0])
+        rep = estimate_reclaimable_space(drvs, profile_holder[0])
+        try:
             root.after(0, lambda: _on_prescan_ready(rep))
+        except Exception:
+            pass
 
+    if is_standalone_settings:
+        # --settings 단독 실행: 메인 앱 창과 자동 정리 실행 없이 설정 창만 즉시 표시하여 저장 가능
         threading.Thread(target=_bg_prescan, daemon=True).start()
-        root.after(150, lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved))
+        root.after(80, lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=True))
+    elif is_installed_mode:
+        # 인스톨 모드 일반 실행: 사전 스캔 + 1.6초 대기 중 '⚙ 환경설정' 클릭 시 메인 정리를 취소하고 설정만 저장 가능
+        threading.Thread(target=_bg_prescan, daemon=True).start()
+        pending_autostart_id[0] = root.after(1600, _start_cleanup_worker)
     else:
         _start_cleanup_worker()
 
@@ -2743,6 +3253,7 @@ def build_self_update_batch_script(source_new_exe, target_exe, staging_dir, pare
 
     lines = [
         "@echo off",
+        "chcp 65001 >nul 2>&1",
         "setlocal EnableDelayedExpansion",
         f'set "SRC_EXE={src_safe}"',
         f'set "DST_EXE={dst_safe}"',
@@ -3328,6 +3839,7 @@ def main():
                 optional_files = [
                     (os.path.join(script_dir, "register_scheduler.bat"), "register_scheduler.bat"),
                     (os.path.join(script_dir, "LICENSE"), "LICENSE"),
+                    (os.path.join(script_dir, "LICENSE_KO.txt"), "LICENSE_KO.txt"),
                     (os.path.join(script_dir, "README.md"), "README.md"),
                     (os.path.join(script_dir, "README_EN.md"), "README_EN.md"),
                     (os.path.join(script_dir, "README_JA.md"), "README_JA.md"),

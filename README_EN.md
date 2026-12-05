@@ -26,8 +26,9 @@ It combines Win32 kernel-synchronized `cleanmgr.exe` (`VolumeCaches` `StateFlags
   - Pre-scans Korean, English, and Japanese user profile directories inside `Windows.old\Users`; strictly preserves automatic skip when personal files are detected while providing a `"🔍 View Detected Files"` modal listing up to 15 sample paths.
 - **🌐 KO/EN/JA Localization, Uninstall Task Removal, CI Tests & `SHA256SUMS.txt`**:
   - Features automatic OS/browser locale detection, multilingual `register_scheduler.bat` (`/LANG:`, `/DELETE`), automatic scheduled task removal on Inno Setup uninstall (`DelSchTask`), automated `unittest` CI gates, and `SHA256SUMS.txt` integrity checksums.
-- **🔄 User-Confirmed Self-Update (with `SHA256SUMS.txt` Verification)**:
+- **🔄 User-Confirmed Self-Update (`SHA256SUMS.txt`) & Live Execution Controls**:
   - When a newer GitHub Release is found, the app prompts for explicit confirmation before downloading over trusted GitHub HTTPS domains, verifies the `SHA256SUMS.txt` digest, shows live download progress with cancellation, and seamlessly runs either the Installer upgrade (Installed mode) or an atomic EXE swap + relaunch (Portable mode).
+  - Main window **`⏸ Pause` / `▶ Resume` / `⏹ Stop`** controls allow halting or pausing cleanup stages and the auto-close countdown at any moment.
 
 ---
 

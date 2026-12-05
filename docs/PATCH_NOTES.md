@@ -10,6 +10,12 @@
 - **버전 마이너 승격 · 사용자 확인 후 셀프 업데이트 · 전체 파이프라인 동기화 (`Phase 30`)**:
   - 듀얼 런타임 모드·Windows 11 DISM/Storage Sense·멀티 드라이브 사전 용량 미리보기·`Windows.old` 감지 파일 목록 Safe-Guard·CI 단위 테스트 & `SHA256SUMS.txt` 무결성 체크섬을 공식 마이너 릴리스 **`v1.7.0` (`1.7.0.0`)**으로 승격하고, **사용자 확인 후 셀프 업데이트 구조**를 탑재했습니다.
   - 업데이트 모달에서 사용자가 **`⚡ 확인 및 자동 업데이트`**를 명시적으로 승인하면 신뢰할 수 있는 GitHub HTTPS 도메인 검증 → 실시간 진행률/취소 제어 다운로드 → `SHA256SUMS.txt` 해시 검증을 거쳐 **설치 모드(무인 Inno Setup 업그레이드)** 또는 **포터블 모드(분리형 배치 스왑 후 새 EXE 자동 재실행)**로 안전하게 업데이트됩니다.
+  - 메인 실행 화면에 **`⏸ 일시중지` / `▶ 계속 진행` / `⏹ 중지`** 실행 제어 버튼을 추가해 `CleanupControl` 기반 단계별 일시정지, `cleanmgr.exe`/`Dism.exe` 즉시 중단 및 자동 종료 카운트다운 일시정지를 실시간으로 지원합니다.
+  - **v1.7.0 심층 감사(Self-Reflection & Deep Audit) 수정 사항**:
+    - 활성 자식 프로세스 트리(`_active_child_procs` + `taskkill /PID ... /T`) 추적 종료를 도입해 중지·설정 전환·창 닫기 시 `cleanmgr.exe`/`Dism.exe` 및 `Windows.old` 정리 도구(`takeown`/`icacls`/`rd`)가 잔류하지 않도록 수정했습니다.
+    - `run_storage_sense_cleanup` 및 `force_purge_windows_old` 내부 루프·외부 도구 단계를 중단/일시중지 가능(`stop_check_cb`/`pause_wait_cb`)하게 전환했습니다.
+    - 5단계 완료 카운트다운 중 `⏸ 일시중지` 상태에서 마우스 호버(`on_mouse_action`)로 창이 즉시 닫히던 UX 버그를 차단하고, `auto_close_sec=0` 설정 시 완료 배너 표시를 보장했습니다.
+    - 포터블 셀프 업데이트 배치 스크립트에 `chcp 65001 >nul 2>&1`을 추가해 한글·일본어 사용자 폴더 경로 복사 실패를 방지하고, 설정 저장 시 사전 스캔 배너 실시간 갱신 및 `TestVersionConsistency` 자동 검증을 추가했습니다.
   - 배포 산출물: `WindowsDiskCleanup_Setup_v1.7.0.exe`, `DiskCleanupAuto_v1.7.0.exe`, `WindowsDiskCleanup_Portable_v1.7.0.zip`, `SHA256SUMS.txt`
 
 - **다국어 스케줄러 · 제거 시 예약 작업 자동 삭제 · CI 단위 테스트 & SHA256 (`Phase 29`)**:

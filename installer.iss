@@ -8,9 +8,9 @@
 ; [배포/설치 규격 및 진행 순서]
 ; 1. 기존 실행 중인 앱 프로세스 강제 종료 (Force Kill Running App)
 ; 2. 기존 설치 감지 시 기존 버전 완전 제거 후 새로 설치 확인 대화상자 표시
-; 3. MIT 라이선스 선언 및 동의 (LicenseFile=LICENSE)
-; 4. 폴더 풀림(Unpacked Multi-File) 개별파일 설치, installed.marker 생성 및 방화벽 규칙 자동 등록
-; 5. 바탕화면 바로가기 기본 체크 ([Tasks] desktopicon) & 시작 메뉴 환경설정 바로가기(--settings)
+; 3. 한글/영문 MIT 라이선스 선언 및 동의 (LICENSE_KO.txt / LICENSE)
+; 4. 폴더 풀림(Unpacked Multi-File) 개별파일 설치, installed.marker 생성 및 제어판 정식 등록
+; 5. 바탕화면 바로가기 기본 체크 ([Tasks] desktopicon) & 시작 메뉴 단독 환경설정(--settings)
 ; 6. 설치 완료 후 앱 자동 실행 ([Run] postinstall)
 ; 7. 무인 설치 지원 (/SILENT, /VERYSILENT, /SUPPRESSMSGBOXES) & 언인스톨 시 방화벽/예약작업/레지스트리 정리
 ; =============================================================================
@@ -47,6 +47,9 @@ ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\assets\app.ico
 SetupIconFile=assets\app.ico
 UninstallDisplayName={#MyAppName} v{#MyAppVersion}
+CreateUninstallRegKey=yes
+Uninstallable=yes
+UninstallFilesDir={app}
 VersionInfoVersion={#MyAppVersion}.0
 VersionInfoCompany=AhBiYout
 VersionInfoDescription={#MyAppName} Setup
@@ -54,16 +57,21 @@ VersionInfoCopyright=Copyright (c) 2026 {#MyAppPublisher}. All rights reserved.
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 
-; 라이선스 선언 및 무인 설치/인터페이스 설정
+; 라이선스 선언 (언어별 한글/영어) 및 무인 설치/인터페이스 설정
 LicenseFile=LICENSE
 DisableWelcomePage=no
 DisableDirPage=auto
 DisableProgramGroupPage=auto
 
 [Languages]
-Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"; LicenseFile: "LICENSE_KO.txt"
+Name: "english"; MessagesFile: "compiler:Default.isl"; LicenseFile: "LICENSE"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"; LicenseFile: "LICENSE"
+
+[CustomMessages]
+korean.SettingsShortcut=환경설정 (Settings)
+english.SettingsShortcut=Settings
+japanese.SettingsShortcut=環境設定 (Settings)
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -86,7 +94,7 @@ Source: "register_scheduler.bat"; DestDir: "{app}"; Flags: ignoreversion skipifs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\assets\app.ico"; Comment: "{#MyAppName}"
-Name: "{group}\{#MyAppName} (Settings)"; Filename: "{app}\{#MyAppExeName}"; Parameters: "--settings"; IconFilename: "{app}\assets\app.ico"; Comment: "Configure Preferences & Task Scheduler"
+Name: "{group}\{#MyAppName} - {cm:SettingsShortcut}"; Filename: "{app}\{#MyAppExeName}"; Parameters: "--settings"; IconFilename: "{app}\assets\app.ico"; Comment: "{cm:SettingsShortcut}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"; IconFilename: "{app}\assets\app.ico"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\assets\app.ico"; Tasks: desktopicon
 

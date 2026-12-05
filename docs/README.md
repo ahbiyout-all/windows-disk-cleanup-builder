@@ -14,19 +14,19 @@
 ## 📂 문서목록 (Documentation Index)
 
 1. **[설치, 배포 및 무인 설치 가이드 (Installation Guide)](./INSTALL.md)**
-   - Inno Setup 개별 파일 설치 구조, 기존 버전 완전 제거 후 클린 설치, 무인 설치 스위치, 방화벽 사전 등록 및 삭제 정책
+   - Inno Setup 5단계 설치 순서(종료→제거→한/영 라이선스→설치/제어판 등록→바탕화면 체크/실행), `--settings` 단독 환경설정, 방화벽 및 예약 작업 자동 삭제
 2. **[빌드, 패키징 및 CI/CD 가이드 (Build & Packaging Guide)](./BUILD.md)**
-   - 로컬 배치 순차 빌드, PyInstaller + Inno Setup 패키징, GitHub Actions 단일 통합 릴리스 워크플로 규격
+   - 로컬 배치/파이썬 순차 빌드, PyInstaller + Inno Setup 패키징, 단위·버전 일관성 `unittest` 게이트 및 `SHA256SUMS.txt` 릴리스 규격
 3. **[패치 노트 및 변경 이력 (Patch Notes & Changelog)](./PATCH_NOTES.md)**
-   - 버전에 따른 주요 기능 추가, 버그 수정, Windows.old 강제 소거, 성능 개선 및 변경 사항 기록
+   - `v1.0.0` ~ `v1.7.0` 기능 추가, 일시중지/중지 실행 제어, 사용자 확인 후 셀프 업데이트 및 심층 감사 수정 기록
 4. **[보안 및 개인정보 보호 정책 (Security & Privacy Policy)](./SECURITY.md)**
-   - 커밋 작성자 고정, `.gitignore` 보안 배제, 관리자 권한(UAC) 및 개인 데이터 보존 안전 가드레일
+   - 커밋 작성자 고정, System32 격리, `SHA256SUMS.txt` 검증 셀프 업데이트, `Windows.old` 개인 데이터 보존 안전 가드레일
 5. **[개발 로드맵 및 구현 현황 (Roadmap & Status)](./ROADMAP.md)**
-   - Phase 1~30 구현 완료 내역 및 향후 개발 계획
+   - Phase 1~30 구현 완료 내역(듀얼 모드·DISM/Storage Sense·일시중지/중지 제어·심층 감사) 및 향후 계획
 6. **[Google 블로그 소개 포스팅 템플릿 (Blog Post)](./BLOG_POST.md)**
    - Google Blogger 및 기술 블로그 게시용 마크다운 원고 템플릿 (`v1.7.0`)
 7. **[공식 MIT 라이선스 (MIT License)](../LICENSE)**
-   - `Copyright (c) 2026 AhBiYout` 전문
+   - `Copyright (c) 2026 AhBiYout` 전문 (`LICENSE` · `LICENSE_KO.txt`)
 
 ---
 
@@ -37,7 +37,7 @@
 - **개발자**: `AhBiYout` (GitHub: `AhBiYout-all`)
 - **소속회사**: [(주)청운정보시스템](http://cisnet.co.kr) (`cisnet.co.kr`)
 - **저작권**: `Copyright (c) 2026 AhBiYout. All rights reserved.`
-- **라이선스**: MIT License ([`LICENSE`](../LICENSE))
+- **라이선스**: MIT License ([`LICENSE`](../LICENSE) / [`LICENSE_KO.txt`](../LICENSE_KO.txt))
 - **저장소**: `https://github.com/AhBiYout-all/windows-disk-cleanup-builder`
 - **공식 블로그**: https://ahbiyoutvibe.blogspot.com/
 - **권장 파이썬 버전**: Python 3.10 ~ 3.13+ (빌드 시 권장: Python 3.12)

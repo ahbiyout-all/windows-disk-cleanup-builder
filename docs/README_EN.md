@@ -28,11 +28,11 @@ WindowsDiskCleanup_Setup_v1.7.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 "C:\Program Files\Windows Disk Cleanup Automation Builder\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
 ```
 
-### 2. Core Safety & Cleanup Pipeline
+### 2. Core Safety, Live Control & Cleanup Pipeline
 1. **Pre-Cleanup Multi-Drive Capacity Preview**: Scans fixed drives (`DRIVE_FIXED`), Recycle Bin (`SHQueryRecycleBinW`), caches, and `Windows.old` to preview reclaimable GB per drive before execution.
 2. **Registry, DISM & Storage Sense**: Configures enabled `VolumeCaches` (`StateFlags0064`), invokes System32 `Dism.exe /StartComponentCleanup /Quiet`, and triggers Windows 11 Storage Sense (`SilentCleanup`) + Delivery Optimization cleanup.
-3. **Kernel-Synced `cleanmgr.exe` & Multi-Drive Recycle Bin**: Monitors `cleanmgr.exe` via `WaitForSingleObject` & `EnumWindows`, clears tray ghost icons, and empties Recycle Bin across selected fixed drives.
-4. **Windows.old Safe-Guard with File List Modal**: Pre-scans `%SystemDrive%\Windows.old\Users` (KO/EN/JA personal folders). When personal files exist, safe skip is enforced and the user can inspect detected paths via `"🔍 View Detected Files"`.
+3. **Kernel-Synced `cleanmgr.exe` & Live Pause/Stop Controls**: Monitors `cleanmgr.exe` via `WaitForSingleObject` & `EnumWindows`, supports real-time **`⏸ Pause` / `▶ Resume` / `⏹ Stop`** controls (terminating active child trees cleanly), clears tray ghost icons, and empties Recycle Bin across selected fixed drives.
+4. **Windows.old Safe-Guard & Self-Update (`SHA256SUMS.txt`)**: Pre-scans `%SystemDrive%\Windows.old\Users` (KO/EN/JA personal folders) with `"🔍 View Detected Files"` preview while strictly keeping Safe-Guard skip, and supports user-confirmed GitHub Release self-update with SHA-256 checksum verification.
 
 ### 3. Local Build (Windows)
 ```cmd

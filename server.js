@@ -86,7 +86,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
                     <div class="text-indigo-400 font-mono text-sm font-semibold mb-1">disk_cleanup_gui.py</div>
                     <p class="text-xs text-slate-400 mb-3" data-i18n="card1_desc">듀얼 모드(포터블 안전 자동 / 인스톨 환경설정), DISM·Storage Sense, 멀티 드라이브 엔진</p>
-                    <div class="text-[11px] text-slate-500 font-mono" data-i18n="card1_tag">예상 용량 미리보기 · 확인 후 셀프 업데이트(SHA256)</div>
+                    <div class="text-[11px] text-slate-500 font-mono" data-i18n="card1_tag">일시중지/중지 제어 · 확인 후 셀프 업데이트(SHA256)</div>
                 </div>
 
                 <!-- Card 2 -->
@@ -182,7 +182,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 core_title: "📦 GitHub 저장소 핵심 배포 구성",
                 core_desc: "웹 프론트엔드 부산물 없이 순수 데스크톱 앱과 빌드 도구만 엄선되었습니다.",
                 card1_desc: "듀얼 모드(포터블 안전 자동 / 인스톨 환경설정), DISM·Storage Sense, 멀티 드라이브 엔진",
-                card1_tag: "예상 용량 미리보기 · 확인 후 셀프 업데이트(SHA256)",
+                card1_tag: "일시중지/중지 제어 · 확인 후 셀프 업데이트(SHA256)",
                 card2_desc: "Inno Setup 6.x 클린 재설치, --settings 바로가기 & 제거 시 예약 작업 자동 소거",
                 card2_tag: "한/영/일 설치 지원 · 방화벽/스케줄러 정리",
                 card3_desc: "원클릭 단독 포터블 EXE, 포터블 ZIP, 인스톨러 & SHA256SUMS.txt 자동 생성",
@@ -217,7 +217,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 core_title: "📦 Core GitHub Deployment Manifest",
                 core_desc: "Pure desktop application & build tools strictly curated without web frontend clutter.",
                 card1_desc: "Dual Mode (Portable Safe Auto / Installed Settings), DISM/Storage Sense & Multi-Drive engine",
-                card1_tag: "Reclaimable Preview · User-Confirmed Self-Update (SHA256)",
+                card1_tag: "Pause/Stop Controls · Confirmed Self-Update (SHA256)",
                 card2_desc: "Inno Setup 6.x clean reinstall, --settings shortcut & scheduled task removal on uninstall",
                 card2_tag: "KO/EN/JA Installer · Firewall & Scheduler Cleanup",
                 card3_desc: "One-click portable EXE, ZIP, Installer & SHA256SUMS.txt manifest builder",
@@ -252,7 +252,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 core_title: "📦 GitHubリポジトリ主要デプロイ構成",
                 core_desc: "ウェブフロントエンドの成果物を除外し、純粋なデスクトップアプリとビルドツールのみを厳選。",
                 card1_desc: "デュアルモード(ポータブル安全自動 / インストール環境設定)、DISM・ストレージセンサー対応エンジン",
-                card1_tag: "削減見込プレビュー · ユーザー確認後セルフ更新(SHA256)",
+                card1_tag: "一時停止/停止制御 · 確認後セルフ更新(SHA256)",
                 card2_desc: "Inno Setup 6.x クリーン再導入、--settings ショートカット ＆ アンインストール時タスク削除",
                 card2_tag: "韓/英/日 インストーラー · ファイアウォール/タスク整理",
                 card3_desc: "ワンクリック単体EXE・ZIP・インストーラー ＆ SHA256SUMS.txt 自動生成",

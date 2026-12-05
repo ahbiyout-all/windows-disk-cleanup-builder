@@ -70,6 +70,24 @@ class TestRuntimeModesAndConfig(unittest.TestCase):
             res_settings = gui.detect_runtime_mode(argv=["--settings"], base_dir=tmp)
             self.assertEqual(res_settings["mode"], "installed")
             self.assertTrue(res_settings["open_settings"])
+            self.assertEqual(gui.resolve_launch_action(res_settings), "standalone_settings")
+            self.assertEqual(gui.resolve_launch_action(res_inst), "installed_autostart")
+            self.assertEqual(gui.resolve_launch_action(res_port), "portable_autostart")
+
+    def test_installer_iss_invariants(self):
+        iss_text = (ROOT_DIR / "installer.iss").read_text(encoding="utf-8-sig")
+        self.assertTrue((ROOT_DIR / "LICENSE").exists())
+        self.assertTrue((ROOT_DIR / "LICENSE_KO.txt").exists())
+        self.assertIn("#define MyAppRawId", iss_text)
+        self.assertIn("CreateUninstallRegKey=yes", iss_text)
+        self.assertIn("Uninstallable=yes", iss_text)
+        self.assertIn('LicenseFile: "LICENSE_KO.txt"', iss_text)
+        self.assertIn('LicenseFile: "LICENSE"', iss_text)
+        self.assertIn('Name: "desktopicon"', iss_text)
+        self.assertIn("postinstall skipifsilent", iss_text)
+        self.assertIn('Parameters: "--settings"', iss_text)
+        self.assertIn("ForceKillRunningApp()", iss_text)
+        self.assertIn("RemoveExistingInstallation()", iss_text)
 
     def test_installed_config_roundtrip_and_sanitization(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -250,12 +268,72 @@ class TestSelfUpdate(unittest.TestCase):
             parent_pid=4242,
         )
         self.assertIn("\r\n", script)
+        self.assertIn("chcp 65001 >nul 2>&1", script)
         self.assertIn("4242", script)
         self.assertIn('copy /Y "%SRC_EXE%" "%DST_EXE%"', script)
         self.assertIn('start "" "%DST_EXE%"', script)
         self.assertIn('del /f /q "%~f0"', script)
         with self.assertRaises(ValueError):
             gui.build_self_update_batch_script(r"C:\Temp\bad&path.exe", r"D:\ok.exe", r"C:\Temp", 100)
+
+
+class TestCleanupControl(unittest.TestCase):
+    def test_pause_resume_and_wait_unblocks(self):
+        import threading
+        import time
+
+        ctrl = gui.CleanupControl()
+        self.assertFalse(ctrl.is_paused())
+        self.assertFalse(ctrl.is_stopped())
+
+        self.assertTrue(ctrl.toggle_pause())
+        self.assertTrue(ctrl.is_paused())
+
+        result = {"done": False, "stopped": None}
+
+        def _worker():
+            stopped = ctrl.wait_if_paused(poll_interval=0.05)
+            result["stopped"] = stopped
+            result["done"] = True
+
+        t = threading.Thread(target=_worker, daemon=True)
+        t.start()
+        time.sleep(0.12)
+        self.assertFalse(result["done"])
+
+        ctrl.request_resume()
+        t.join(timeout=1.5)
+        self.assertTrue(result["done"])
+        self.assertFalse(result["stopped"])
+        self.assertFalse(ctrl.is_paused())
+
+    def test_stop_unblocks_wait_and_reset_clears(self):
+        import threading
+
+        ctrl = gui.CleanupControl()
+        ctrl.request_pause()
+        self.assertTrue(ctrl.is_paused())
+
+        result = {"done": False, "stopped": None}
+
+        def _worker():
+            result["stopped"] = ctrl.wait_if_paused(poll_interval=0.05)
+            result["done"] = True
+
+        t = threading.Thread(target=_worker, daemon=True)
+        t.start()
+        ctrl.request_stop()
+        t.join(timeout=1.5)
+
+        self.assertTrue(result["done"])
+        self.assertTrue(result["stopped"])
+        self.assertTrue(ctrl.is_stopped())
+        self.assertFalse(ctrl.is_paused())
+        self.assertFalse(ctrl.toggle_pause())
+
+        ctrl.reset()
+        self.assertFalse(ctrl.is_stopped())
+        self.assertFalse(ctrl.is_paused())
 
 
 class TestBuilderParity(unittest.TestCase):
@@ -271,6 +349,66 @@ class TestBuilderParity(unittest.TestCase):
                         embedded = ast.literal_eval(node.value).strip()
         self.assertIsNotNone(embedded)
         self.assertEqual(embedded, gui_src)
+
+
+class TestVersionConsistency(unittest.TestCase):
+    def test_all_files_match_current_version(self):
+        import json
+
+        ver_tag = gui.CURRENT_VERSION
+        self.assertTrue(ver_tag.startswith("v"))
+        ver_bare = ver_tag.lstrip("vV")
+        ver_quad = f"{ver_bare}.0"
+        ver_tuple_str = "(" + ", ".join(ver_quad.split(".")) + ")"
+
+        pkg = json.loads((ROOT_DIR / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual(pkg["version"], ver_bare)
+
+        vi_text = (ROOT_DIR / "version_info.txt").read_text(encoding="utf-8")
+        self.assertIn(f"filevers={ver_tuple_str}", vi_text)
+        self.assertIn(f"prodvers={ver_tuple_str}", vi_text)
+        self.assertIn(f"StringStruct('FileVersion', '{ver_quad}')", vi_text)
+        self.assertIn(f"DiskCleanupAuto_{ver_tag}.exe", vi_text)
+
+        iss_raw = (ROOT_DIR / "installer.iss").read_bytes()
+        self.assertTrue(iss_raw.startswith(b"\xef\xbb\xbf"), "installer.iss must keep UTF-8 BOM")
+        self.assertIn(b"\r\n", iss_raw, "installer.iss must keep CRLF line endings")
+        iss_text = iss_raw.decode("utf-8-sig")
+        self.assertIn(f'#define MyAppVersion "{ver_bare}"', iss_text)
+
+        builder_text = (ROOT_DIR / "build_exe.py").read_text(encoding="utf-8")
+        self.assertIn(f'APP_VERSION = "{ver_tag}"', builder_text)
+        self.assertIn(f'APP_VERSION_STR = "{ver_quad}"', builder_text)
+
+        for bat_name in ("build_exe.bat", "register_scheduler.bat"):
+            bat_raw = (ROOT_DIR / bat_name).read_bytes()
+            self.assertFalse(bat_raw.startswith(b"\xef\xbb\xbf"), f"{bat_name} must not have UTF-8 BOM")
+            self.assertIn(b"\r\n", bat_raw, f"{bat_name} must use CRLF line endings")
+            self.assertIn(ver_tag, bat_raw.decode("utf-8"))
+
+        yml_text = (ROOT_DIR / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        self.assertIn(f"DiskCleanupAuto_{ver_tag}", yml_text)
+        self.assertIn(f"WindowsDiskCleanup_Setup_{ver_tag}.exe", yml_text)
+        self.assertIn(f"WindowsDiskCleanup_Portable_{ver_tag}.zip", yml_text)
+
+        server_text = (ROOT_DIR / "server.js").read_text(encoding="utf-8")
+        self.assertIn(ver_tag, server_text)
+
+        for doc_rel in (
+            "README.md",
+            "README_EN.md",
+            "README_JA.md",
+            "docs/README.md",
+            "docs/README_EN.md",
+            "docs/README_JA.md",
+            "docs/INSTALL.md",
+            "docs/BUILD.md",
+            "docs/PATCH_NOTES.md",
+            "docs/ROADMAP.md",
+            "docs/BLOG_POST.md",
+        ):
+            doc_text = (ROOT_DIR / doc_rel).read_text(encoding="utf-8")
+            self.assertIn(ver_tag, doc_text, f"{doc_rel} missing version {ver_tag}")
 
 
 if __name__ == "__main__":

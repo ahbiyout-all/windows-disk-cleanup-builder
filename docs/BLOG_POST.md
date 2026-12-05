@@ -25,7 +25,7 @@ Windows PC를 장기간 사용하다 보면 C: 드라이브는 물론 보조 고
 - **멀티 드라이브 지원 & 정리 전 예상 용량 미리보기**: 모든 고정 드라이브(`C:`, `D:` 등)의 휴지통(`SHQueryRecycleBinW`)과 캐시·`Windows.old` 크기를 사전 스캔해 총 확보 예상 용량(GB)을 먼저 안내하고 선택한 모든 드라이브를 함께 정리합니다.
 - **`Windows.old` 감지된 파일 목록 모달 & 안전 건너뛰기 유지**: 개인 폴더(`바탕 화면`/`문서`/`다운로드`/OneDrive 등)에 파일이 남아 있으면 안전 건너뛰기를 유지하면서, `"🔍 감지된 파일 목록 보기"` 버튼으로 감지된 경로 목록을 즉시 확인할 수 있습니다.
 - **언인스톨 시 스케줄러 자동 정리 & `SHA256SUMS.txt` 무결성 보장**: 프로그램 제거 시 등록된 예약 작업(`DiskCleanupAuto`)까지 깨끗하게 자동 삭제되며, GitHub CI 자동 테스트 통과 후 모든 배포 파일의 `SHA256SUMS.txt`를 함께 제공합니다.
-- **사용자 확인 후 셀프 업데이트(SHA-256 자동 검증)**: 새 버전이 출시되면 사용자가 업데이트 창에서 승인한 경우에만 신뢰할 수 있는 GitHub HTTPS 경로에서 내려받아 `SHA256SUMS.txt` 검증 후 설치/포터블 버전별 자동 업그레이드 및 재시작을 지원합니다.
+- **사용자 확인 후 셀프 업데이트(SHA-256 자동 검증) · 일시중지/중지 제어**: 새 버전이 출시되면 사용자가 업데이트 창에서 승인한 경우에만 신뢰할 수 있는 GitHub HTTPS 경로에서 내려받아 `SHA256SUMS.txt` 검증 후 설치/포터블 버전별 자동 업그레이드 및 재시작을 지원하며, 실행 중 **`⏸ 일시중지` / `▶ 계속 진행` / `⏹ 중지`** 버튼으로 언제든 작업을 정지하거나 재개할 수 있습니다.
 
 ---
 
@@ -40,6 +40,7 @@ Windows PC를 장기간 사용하다 보면 C: 드라이브는 물론 보조 고
 |  상세: WinSxS 컴포넌트와 멀티 드라이브 임시 파일을 정리하고 있습니다. |
 |                                                                       |
 |  [========================================] 75%                      |
+|           [ ⏸ 일시중지 ]      [ ⏹ 중지 ]                             |
 |                                                                       |
 |  🔎 정리 전 예상 확보: ~12.40 GB | 💾 C:, D: 여유 공간 실시간 측정 중  |
 +-----------------------------------------------------------------------+
@@ -93,7 +94,7 @@ Windows PC를 장기간 사용하다 보면 C: 드라이브는 물론 보조 고
 
 | 버전 | 일자 | 구분 | 주요 변경 내역 요약 |
 | :---: | :---: | :---: | :--- |
-| **`v1.7.0`** | 2026-12-05 | **MINOR** | • 포터블(Zero-Footprint 안전 자동 실행) vs 설치(환경설정·통합 작업 스케줄러 제어) 듀얼 모드 도입<br>• Windows 11 Storage Sense(`SilentCleanup`) & System32 DISM `/StartComponentCleanup` 강화<br>• 멀티 고정 드라이브(`DRIVE_FIXED`) 지원, 정리 전 예상 용량 미리보기(`SHQueryRecycleBinW`) & 전체 휴지통 비우기<br>• `Windows.old` 개인 파일 감지 목록 모달(`🔍 감지된 파일 목록 보기`) 추가 및 안전 건너뛰기 유지<br>• 한/영/일 `register_scheduler.bat`, 언인스톨 시 예약 작업 자동 삭제, CI `unittest` 게이트 & `SHA256SUMS.txt` 추가 |
+| **`v1.7.0`** | 2026-12-05 | **MINOR** | • 포터블(Zero-Footprint 안전 자동 실행) vs 설치(환경설정·통합 작업 스케줄러·`--settings` 단독 실행) 듀얼 모드 도입<br>• Windows 11 Storage Sense(`SilentCleanup`) & System32 DISM `/StartComponentCleanup` 강화<br>• 멀티 고정 드라이브(`DRIVE_FIXED`) 지원, 정리 전 예상 용량 미리보기(`SHQueryRecycleBinW`) & 전체 휴지통 비우기<br>• `Windows.old` 개인 파일 감지 목록 모달(`🔍 감지된 파일 목록 보기`) 추가 및 안전 건너뛰기 유지<br>• 실시간 `⏸ 일시중지`/`▶ 계속 진행`/`⏹ 중지` 제어 및 사용자 확인 후 `SHA256SUMS.txt` 검증 셀프 업데이트 지원<br>• 한/영/일 `register_scheduler.bat`, 언인스톨 시 예약 작업 자동 삭제, CI `unittest` 게이트 & `SHA256SUMS.txt` 추가 |
 | **`v1.6.0`** | 2026-11-24 | **MINOR** | • OS/브라우저 언어 자동 감지 및 1~5단계 전 구간 한/영/일 실시간 언어 전환(영어 `README_EN`/일본어 `README_JA`/인스톨러 `Japanese.isl` 완비)<br>• Inno Setup 6단계 클린 재설치(와일드카드 강제 종료, `unins000` 완료 대기, 커스텀 `/DIR` 잔여 정리, MIT 라이선스, 바탕화면 바로가기, 자동 실행) 및 포터블 ZIP 3종 배포<br>• 동적 `%SystemDrive%` 인식, `\\?\` 260자 돌파, 한/영/일 확장 `Windows.old` 안전 가드레일(동영상·음악·OneDrive 등)<br>• System32 절대 경로(`_sys32_exe`, `{sys}\netsh.exe`) 보안 강화, 최소화 시 모달 클램핑 및 완료 카운트다운 오클릭 방지 |
 | **`v1.5.0`** | 2026-11-23 | **MINOR** | • Windows 11 `Windows.old` 권한 탈취 및 100% 완전 삭제 (`takeown` + `icacls` + `rmtree`) 및 `Previous Installations` 추가<br>• `Windows.old\Users` 개인 문서 보존 안전 가드레일 탑재<br>• 고화질 멀티 해상도 `app.ico` 적용, 제어판 정식 등록, MIT 라이선스 및 AhBiYout 단독 저작권 표준화<br>• GitHub Actions 단일 통합 빌드, 휴지통 직접 비우기 API(`SHEmptyRecycleBinW`) 연동 및 방화벽 인바운드 규칙 등록 |
 | **`v1.4.0`** | 2026-09-07 | **MINOR** | • Win32 커널 동기화(`WaitForSingleObject`) 및 HWND 창 라이프사이클 실시간 후킹 (CPU 0%)<br>• 컴퓨터실/전산실 무인 대량 배포용 2초 주기 쉘 새로고침 및 트레이 가상 스위프<br>• C: 드라이브 여유 공간 실시간 계산 및 확보 용량 안내 (`GetDiskFreeSpaceExW`)<br>• 마우스 호버 즉시 닫기 제스처 & 5초 자동 카운트다운 종료 |

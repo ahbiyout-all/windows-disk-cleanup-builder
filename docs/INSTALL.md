@@ -28,13 +28,14 @@ Inno Setup 마법사는 다음 순서로 안전하게 진행됩니다:
    - 기존 설치가 감지되면 덮어쓰지 않고 **기존 버전 완전 제거 후 새로 설치 여부(`MB_YESNO`)**를 한/영/일로 안내합니다:
      - **[예]**: 기존 언인스톨러 무인 실행(`/VERYSILENT`) 후 임시 제거 프로세스 완료(`unins000.exe` 소멸)까지 대기한 뒤 검증된 사용자 지정 폴더를 포함한 잔여 폴더(`DelTree`)·고아 키 삭제를 거쳐 클린 설치 진행 (무인 모드 `/VERYSILENT`에서도 자동 제거 후 재설치)
      - **[아니오]**: 설치 즉시 중단 및 안전 종료
-3. **라이선스 선언 및 동의 (`LicenseFile=LICENSE`)**:
-   - 공식 MIT 라이선스 전문(`LICENSE`)을 표시하고 사용자 동의 후 다음 단계로 진행합니다.
-4. **설치 진행, `installed.marker` 생성 및 바로가기 (`[Tasks]` `desktopicon`)**:
-   - 바탕화면 바로가기 기본 체크, 개별 파일 전개, 시작 메뉴 **환경설정(`DiskCleanupAuto.exe --settings`)** 바로가기 등록 및 `CurStepChanged(ssPostInstall)`에서 `{app}\installed.marker`를 생성합니다.
-   - 설치된 상태에서는 앱 실행 시 저장된 `%ProgramData%\DiskCleanupAuto\config.json` 설정으로 **즉시 자동 실행**되며 헤더의 `⚙ 환경설정` 버튼으로 정리 항목·드라이브·스케줄러를 수정할 수 있습니다.
+3. **한글/영문 라이선스 선언 및 동의 (`LICENSE_KO.txt` / `LICENSE`)**:
+   - 설치 언어에 따라 한국어 사용자에게는 한국어·영문 병기 MIT 라이선스(`LICENSE_KO.txt`), 영어/일본어 사용자에게는 공식 영문 MIT 라이선스(`LICENSE`)를 표시합니다.
+4. **설치 진행, 제어판 정식 등록, `installed.marker` 생성 및 바로가기 (`[Tasks]` `desktopicon`)**:
+   - `CreateUninstallRegKey=yes` / `Uninstallable=yes` / 고유 `AppId`를 통해 Windows 설정 → 앱(프로그램 추가/제거)에 정식 등록됩니다.
+   - 바탕화면 바로가기 기본 체크, 개별 파일 전개, 시작 메뉴 **환경설정(`DiskCleanupAuto.exe --settings`)** 바로가기 등록 및 `{app}\installed.marker`를 생성합니다.
+   - `--settings` 또는 상단 `⚙ 환경설정` 클릭 시 메인 정리 작업을 실행하지 않고 설정·스케줄러만 저장한 뒤 종료할 수 있습니다.
 5. **설치 완료 후 앱 실행 (`[Run]` `postinstall`)**:
-   - 완료 화면에서 앱 실행 옵션이 기본 체크 상태로 표시되어 완료 버튼 클릭 시 `DiskCleanupAuto.exe`가 즉시 실행됩니다.
+   - 완료 화면에서 앱 실행 옵션이 기본 체크 상태로 표시되어 완료 버튼 클릭 시 `DiskCleanupAuto.exe`가 즉시 실행됩니다(무인 설치 `/SILENT`·`/VERYSILENT` 시 자동 생략).
 
 > 💡 **무설치(포터블) 모드**: 별도 설치 없이 바로 사용하려면 `DiskCleanupAuto_v1.7.0.exe` 또는 `WindowsDiskCleanup_Portable_v1.7.0.zip`을 사용하세요. 포터블 모드는 설정 파일을 남기지 않고 안전성이 검증된 기본 작업을 자동으로 진행합니다. 모든 배포 파일은 `SHA256SUMS.txt`로 무결성을 검증할 수 있습니다.
 

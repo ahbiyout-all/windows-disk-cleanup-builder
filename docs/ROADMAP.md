@@ -37,7 +37,7 @@
 | **Phase 27** | `Windows.old` 감지 파일 목록 Safe-Guard UI | ✅ 완료 | `v1.7.0` | 개인 파일 안전 건너뛰기 유지 및 감지 파일 경로 샘플(최대 15건) 스크롤 모달(`show_safeguard_files_dialog`) + 카운트다운 보호 |
 | **Phase 28** | 포터블 안전 자동 vs 설치 환경설정 듀얼 모드 | ✅ 완료 | `v1.7.0` | Zero-Footprint 포터블 자동 실행 vs `installed.marker` 기반 즉시 실행 + 3탭 `⚙ 환경설정`(정리 항목·드라이브·동작·Windows 작업 스케줄러 통합 제어) |
 | **Phase 29** | 다국어 스케줄러·제거 시 작업 삭제·CI 테스트 & SHA256 | ✅ 완료 | `v1.7.0` | 한/영/일 `register_scheduler.bat`(`Daily`/`Weekly`/`Monthly`/`/DELETE`), Inno `[UninstallRun]` `DelSchTask`, `tests/test_disk_cleanup.py` CI 게이트, `SHA256SUMS.txt` |
-| **Phase 30** | 사용자 확인 후 셀프 업데이트 · `v1.7.0` 정식 릴리스 | ✅ 완료 | `v1.7.0` | GitHub HTTPS 도메인 + `SHA256SUMS.txt` 검증 기반 설치/포터블 셀프 업데이트 엔진 및 전체 소스·문서 `v1.7.0`(`1.7.0.0`) 동기화 |
+| **Phase 30** | 셀프 업데이트 · 일시중지/중지 제어 · 심층 감사 | ✅ 완료 | `v1.7.0` | GitHub HTTPS + `SHA256SUMS.txt` 셀프 업데이트, `⏸ 일시중지`/`▶ 계속 진행`/`⏹ 중지` 제어, 자식 프로세스 트리 안전 중단 및 전체 소스/문서 `v1.7.0`(`1.7.0.0`) 동기화 검증 |
 
 ---
 

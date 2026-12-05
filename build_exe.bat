@@ -204,6 +204,7 @@ mkdir "%PORTABLE_STAGE%\docs" >nul 2>&1
 copy /y "%RELEASE_DIR%\DiskCleanupAuto_v1.7.0.exe" "%PORTABLE_STAGE%\" >nul 2>&1
 if exist "%SCRIPT_DIR%register_scheduler.bat" copy /y "%SCRIPT_DIR%register_scheduler.bat" "%PORTABLE_STAGE%\" >nul 2>&1
 if exist "%SCRIPT_DIR%LICENSE" copy /y "%SCRIPT_DIR%LICENSE" "%PORTABLE_STAGE%\" >nul 2>&1
+if exist "%SCRIPT_DIR%LICENSE_KO.txt" copy /y "%SCRIPT_DIR%LICENSE_KO.txt" "%PORTABLE_STAGE%\" >nul 2>&1
 if exist "%SCRIPT_DIR%README.md" copy /y "%SCRIPT_DIR%README.md" "%PORTABLE_STAGE%\" >nul 2>&1
 if exist "%SCRIPT_DIR%README_EN.md" copy /y "%SCRIPT_DIR%README_EN.md" "%PORTABLE_STAGE%\" >nul 2>&1
 if exist "%SCRIPT_DIR%README_JA.md" copy /y "%SCRIPT_DIR%README_JA.md" "%PORTABLE_STAGE%\" >nul 2>&1
