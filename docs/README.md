@@ -5,9 +5,9 @@
 ---
 
 ## 🌐 언어별 문서 (Multilingual Documentation)
-- **🇰🇷 한국어 문서 (이 문서)**
-- **🇺🇸 [English Documentation (README_EN.md)](./README_EN.md)**
-- **🇯🇵 [日本語ドキュメント (README_JA.md)](./README_JA.md)**
+- **🇰🇷 한국어 문서 (이 문서)** · ([루트 README](../README.md))
+- **🇺🇸 [English Documentation (README_EN.md)](./README_EN.md)** · ([Root README_EN](../README_EN.md))
+- **🇯🇵 [日本語ドキュメント (README_JA.md)](./README_JA.md)** · ([Root README_JA](../README_JA.md))
 
 ---
 

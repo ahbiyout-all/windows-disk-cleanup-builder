@@ -1,5 +1,7 @@
 # 📚 Windows ディスククリーンアップ自動化ビルダー - ドキュメント (Japanese)
 
+**🌐 言語 (Language)**: [🇰🇷 한국어](./README.md) | [🇺🇸 English](./README_EN.md) | **🇯🇵 日本語** · ([リポジトリ ルート README](../README_JA.md))
+
 **Windows Disk Cleanup Automation Builder (`v1.6.0`)** の公式日本語ドキュメントへようこそ。本ツールは、Windows レジストリ (`VolumeCaches`) と純正 `cleanmgr.exe` を連携させ、さらにロックされた `%SystemDrive%\Windows.old` フォルダも安全に消去する、Windows 10 / 11 向け無人ディスククリーンアップ自動化ツール（ポータブル EXE / ZIP ＆ Inno Setup インストーラー）です。
 
 ---

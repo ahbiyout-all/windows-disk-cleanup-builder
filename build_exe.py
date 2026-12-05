@@ -1462,6 +1462,8 @@ def main():
                     (os.path.join(script_dir, "register_scheduler.bat"), "register_scheduler.bat"),
                     (os.path.join(script_dir, "LICENSE"), "LICENSE"),
                     (os.path.join(script_dir, "README.md"), "README.md"),
+                    (os.path.join(script_dir, "README_EN.md"), "README_EN.md"),
+                    (os.path.join(script_dir, "README_JA.md"), "README_JA.md"),
                 ]
                 docs_dir = os.path.join(script_dir, "docs")
                 if os.path.isdir(docs_dir):

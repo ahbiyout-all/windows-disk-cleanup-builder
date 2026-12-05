@@ -1,5 +1,7 @@
 # 📚 Windows Disk Cleanup Automation Builder - Documentation (English)
 
+**🌐 Language**: [🇰🇷 한국어](./README.md) | **🇺🇸 English** | [🇯🇵 日本語](./README_JA.md) · ([Repository Root README](../README_EN.md))
+
 Welcome to the official English documentation for **Windows Disk Cleanup Automation Builder (`v1.6.0`)**, a high-performance Windows utility designed to automate `cleanmgr.exe` via Windows Registry (`VolumeCaches`) and safely purge locked `%SystemDrive%\Windows.old` directories, distributed as a standalone portable executable (`.exe`), portable archive (`.zip`), and Inno Setup installer.
 
 ---
