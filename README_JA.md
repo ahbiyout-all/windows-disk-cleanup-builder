@@ -1,4 +1,4 @@
-# 🚀 DiskCleanupAuto v1.6.0 - Windows ディスククリーンアップ自動化ビルダー
+# 🚀 DiskCleanupAuto v1.7.0 - Windows ディスククリーンアップ自動化ビルダー
 
 **🌐 言語 (Language)**: [🇰🇷 한국어](./README.md) | [🇺🇸 English](./README_EN.md) | **🇯🇵 日本語**
 
@@ -9,22 +9,25 @@
 ---
 
 ## 📌 概要
-**DiskCleanupAuto (`v1.6.0`)** は、Windows 10 / 11 および Windows Server 環境で動作する高速・安全な無人ディスククリーンアップ自動化ツールおよび専用ビルドパッケージです。  
-Win32 カーネル同期型の純正 `cleanmgr.exe` 自動実行（レジストリ `VolumeCaches` の `StateFlags0064` 設定）、ごみ箱の一括空化、さらに個人データ保護セーフガード付きの **`Windows.old` 3段階強制消去パイプライン**を備えています。本リポジトリは `node_modules/` や `dist/` 等の不要な中間生成物を排除し、ビルド・パッケージングに必須のコアファイルのみで構成されています。
+**DiskCleanupAuto (`v1.7.0`)** は、Windows 10 / 11 および Windows Server 環境で動作する高速・安全な無人ディスククリーンアップ自動化ツールおよび専用ビルドパッケージです。  
+Win32 カーネル同期 `cleanmgr.exe`（`VolumeCaches` `StateFlags0064`）、**Windows 11 ストレージセンサー ＆ DISM `/StartComponentCleanup`**、**マルチドライブ事前容量プレビュー ＆ ごみ箱一括空化**、**検出ファイル一覧確認付きの `Windows.old` 安全セーフガード**を備え、**ポータブル（設定ファイル不要の安全自動実行）**と**インストール版（環境設定＋統合タスクスケジューラ）**のデュアルモードに対応しています。
 
 ---
 
-## ✨ 主な機能 (`v1.6.0`)
-- **🌐 システム言語自動検出 ＆ リアルタイム切り替え (`ko` / `en` / `ja`)**:
-  - Windows OS の UI 言語（`GetUserDefaultUILanguage`）やブラウザの `navigator.language` を自動判別し、実行中のステップ 1〜5 および完了画面を含めいつでも韓国語・英語・日本語を即座に切り替えられます。
-- **⚡ カーネル同期 `cleanmgr.exe` 監視 ＆ トレイ残像自動リフレッシュ**:
-  - `WaitForSingleObject` と `EnumWindows` によるウィンドウハンドル監視で `cleanmgr.exe` 終了を正確に検知し、通知領域（`ToolbarWindow32`）のゴーストアイコンを自動スイープして解放された `%SystemDrive%` 容量をリアルタイム表示します。
-- **🧹 Windows 11 `Windows.old` 3段階強制削除 ＋ 安全セーフガード**:
-  - `TrustedInstaller` ロックを `takeown` → `icacls` → `attrib` / `rd /s /q`（`\\?\` 長パス対応フォールバック含む）で解除して完全消去しつつ、削除前に `%SystemDrive%\Windows.old\Users` 内の韓国語・英語・日本語ユーザーフォルダ（`Desktop` / `Documents` / `Downloads` / `Pictures` / `Videos` / `Music` / `OneDrive` 等）を事前スキャンし、個人ファイルが存在する場合は削除を安全にスキップします。
-- **🛡️ System32 絶対パス強制 ＆ 6段階クリーン再インストール**:
-  - すべてのシステムコマンド（`cleanmgr.exe`, `taskkill.exe`, `takeown.exe`, `icacls.exe`, `attrib.exe`, `cmd.exe`, `netsh.exe`）を明示的な `System32` 絶対パスで呼び出し、Inno Setup インストーラーは旧バージョン（カスタム `/DIR` 経路含む）をアンインストール・完全整理してからクリーンインストールを実行します。
-- **🔄 GitHub Releases 自動アップデート通知**:
-  - ローカルの SemVer（`v1.6.0`）と GitHub Releases 最新版を比較し、新バージョン公開時にお知らせダイアログを表示します。
+## ✨ 主な機能 (`v1.7.0`)
+- **🔀 ポータブル安全自動モード vs インストール版設定モードのデュアル動作**:
+  - **ポータブルモード**: 設定ファイルを書き込まない Zero-Footprint 構成で、安全性が確認された基本プリセット（VolumeCaches・全ドライブごみ箱・DISM コンポーネント整理・ストレージセンサー・`Windows.old` Safe-Guard スキップ）を自動実行します。
+  - **インストール版モード**: `installed.marker` を自動検出し、保存済み `%ProgramData%\DiskCleanupAuto\config.json` の設定で即座に自動実行しながら、ヘッダーの `⚙ 環境設定` ボタンおよびスタートメニューの `--settings` ショートカットから**整理項目オン/オフ・対象ドライブ・動作オプション・Windows タスクスケジューラ（毎日/毎週/毎月）**を一元管理できます。
+- **🧼 Windows 11 ストレージセンサー ＆ DISM `/StartComponentCleanup` 強化**:
+  - System32 `Dism.exe /Online /Cleanup-Image /StartComponentCleanup /Quiet` による WinSxS コンポーネント整理に加え、Windows 11 ストレージセンサー（`SilentCleanup`）や配信の最適化・一時キャッシュを整理します。
+- **💽 マルチドライブ対応 ＆ クリーンアップ前・見込み容量プレビュー**:
+  - `DRIVE_FIXED` 全固定ドライブ（`C:`, `D:` 等）を列挙し、ドライブ別ごみ箱（`SHQueryRecycleBinW`）・キャッシュ・`Windows.old` の解放見込み容量（GB）を事前表示した上で選択ドライブを一括クリーンアップします。
+- **🔍 `Windows.old` 検出ファイル一覧表示 ＋ 安全スキップ維持**:
+  - 韓/英/日ユーザーフォルダ内に個人ファイルが検出された場合、自動スキップを厳守しつつ「🔍 検出ファイル一覧を見る」モーダルで最大 15 件のファイルパスサンプルを確認できます。
+- **🌐 多言語スケジューラ・アンインストール連動削除・CI 自動テスト・`SHA256SUMS.txt`**:
+  - 韓/英/日自動判別の `register_scheduler.bat`（`/LANG:`, `/DELETE`）、アンインストール時の予約タスク自動削除（`DelSchTask`）、CI `unittest` 検証、およびリリース成果物の `SHA256SUMS.txt` チェックサム生成に対応しています。
+- **🔄 ユーザー確認後のセルフアップデート（`SHA256SUMS.txt` 整合性検証付き）**:
+  - GitHub Releases の新バージョン検知時、ダイアログでユーザーが **`⚡ 確認して自動更新`** をクリックした場合のみ公式 HTTPS ドメインからダウンロードを開始し、`SHA256SUMS.txt` 検証後にインストール版（サイレント Setup 更新）またはポータブル版（EXE 自動置換・再起動）のセルフアップデートを実行します（進捗表示・キャンセル対応）。
 
 ---
 
@@ -33,15 +36,16 @@ Win32 カーネル同期型の純正 `cleanmgr.exe` 自動実行（レジスト�
 | ファイルパス | カテゴリ | 説明 |
 | :--- | :--- | :--- |
 | `README.md` / `README_EN.md` / `README_JA.md` | ドキュメント | GitHub ルート多言語 README（韓国語・英語・日本語） |
-| `disk_cleanup_gui.py` | ソースコード | Tkinter GUI（韓/英/日 自動判別）＆ Win32 カーネル連携ディスククリーンアップエンジン |
-| `build_exe.py` | ビルダー | PyInstaller ＆ Inno Setup 連携 Python ネイティブ自動コンパイルスクリプト |
-| `build_exe.bat` | ビルダー | Windows ワンクリック一括ビルドバッチ（ポータブル EXE / ZIP / インストーラー） |
-| `version_info.txt` | メタデータ | Windows エクスプローラー「詳細」プロパティ PE バージョンリソース（`1.6.0.0`） |
-| `installer.iss` | インストーラー | Inno Setup 6.x スクリプト（韓/英/日対応、6段階クリーン再インストール、ファイアウォール登録） |
-| `register_scheduler.bat` | スケジューラー | Windows タスクスケジューラ 毎週自動クリーンアップ登録スクリプト |
+| `disk_cleanup_gui.py` | ソースコード | Tkinter GUI（デュアルモード・設定・事前スキャン・韓/英/日）＆ Win32/DISM/ストレージセンサーエンジン |
+| `build_exe.py` | ビルダー | PyInstaller・Inno Setup ＆ `SHA256SUMS.txt` 生成 Python 自動ビルドスクリプト |
+| `build_exe.bat` | ビルダー | Windows ワンクリック一括ビルドバッチ（ポータブル EXE/ZIP・インストーラー・`SHA256SUMS.txt`） |
+| `version_info.txt` | メタデータ | Windows エクスプローラー「詳細」プロパティ PE バージョンリソース（`1.7.0.0`） |
+| `installer.iss` | インストーラー | Inno Setup 6.x スクリプト（`installed.marker`・設定ショートカット・アンインストール時タスク自動削除） |
+| `register_scheduler.bat` | スケジューラー | 韓/英/日自動判別 Windows タスクスケジューラ（毎日/毎週/毎月）登録・削除スクリプト |
+| `tests/test_disk_cleanup.py` | テスト | SemVer・多言語キー整合性・設定永続化・ガードレール・ビルダー同期 `unittest` |
 | `app.ico` / `assets/app.ico` | リソース | マルチ解像度 Windows アプリ / インストーラー / ショートカットアイコン |
 | `LICENSE` | ライセンス | MIT License（`Copyright (c) 2026 AhBiYout`） |
-| `.github/workflows/release.yml` | CI/CD | Setup EXE・単独 EXE・ポータブル ZIP を自動生成・公開する GitHub Actions ワークフロー |
+| `.github/workflows/release.yml` | CI/CD | 自動 `unittest` ＋ 3種パッケージ ＋ `SHA256SUMS.txt` 公開 GitHub Actions ワークフロー |
 | `docs/` | ガイド | 詳細多言語ドキュメント（`README_EN.md`, `README_JA.md`, `INSTALL.md`, `BUILD.md`, `PATCH_NOTES.md`, `SECURITY.md`, `ROADMAP.md`） |
 | `server.js` / `package.json` | プレビュー | `navigator.language` 自動判別とスクリプトコメント動的生成対応の軽量 Node.js サーバー（ポート 3000） |
 
@@ -49,24 +53,33 @@ Win32 カーネル同期型の純正 `cleanmgr.exe` 自動実行（レジスト�
 
 ## ⬇️ ダウンロード ＆ サイレントインストール
 
-[GitHub Releases](https://github.com/AhBiYout-all/windows-disk-cleanup-builder/releases) から以下のパッケージをダウンロードできます：
-- `WindowsDiskCleanup_Setup_v1.6.0.exe` — Inno Setup 標準インストーラー（推奨）
-- `DiskCleanupAuto_v1.6.0.exe` — インストール不要の単独ポータブル実行ファイル
-- `WindowsDiskCleanup_Portable_v1.6.0.zip` — ポータブル ZIP パッケージ（EXE、スケジューラー、ライセンス、多言語ガイド同梱）
+[GitHub Releases](https://github.com/AhBiYout-all/windows-disk-cleanup-builder/releases) から以下のパッケージとチェックサムをダウンロードできます：
+- `WindowsDiskCleanup_Setup_v1.7.0.exe` — Inno Setup 標準インストーラー（設定UI・統合スケジューラ対応、推奨）
+- `DiskCleanupAuto_v1.7.0.exe` — インストール不要・安全プリセット自動実行の単独ポータブル実行ファイル
+- `WindowsDiskCleanup_Portable_v1.7.0.zip` — ポータブル ZIP パッケージ（EXE、多言語スケジューラー、ライセンス、多言語ガイド同梱）
+- `SHA256SUMS.txt` — 全配布成果物の SHA-256 整合性検証チェックサムファイル
 
 ```cmd
 :: 完全サイレントインストール（PC教室・社内一括展開向け）
-WindowsDiskCleanup_Setup_v1.6.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+WindowsDiskCleanup_Setup_v1.7.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
-:: サイレントアンインストール
+:: サイレントアンインストール（ファイアウォール規則および DiskCleanupAuto 予約タスクを自動削除）
 "C:\Program Files\Windows Disk Cleanup Automation Builder\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
+
+:: SHA-256 整合性確認 (PowerShell)
+Get-FileHash .\WindowsDiskCleanup_Setup_v1.7.0.exe -Algorithm SHA256
 ```
 
 ---
 
 ## 🔨 ビルド手順 (Windows)
 
-### 1. ポータブル EXE / ZIP / インストーラー一括ビルド
+### 1. 単体テストの実行（任意）
+```cmd
+python -m unittest discover -s tests -v
+```
+
+### 2. ポータブル EXE / ZIP / インストーラー / `SHA256SUMS.txt` 一括ビルド
 ```cmd
 build_exe.bat
 ```
@@ -75,15 +88,16 @@ build_exe.bat
 python build_exe.py
 ```
 - **生成物**:
-  - `Release\DiskCleanupAuto_v1.6.0.exe`（インストール不要の単独ポータブル実行ファイル）
-  - `Release\WindowsDiskCleanup_Portable_v1.6.0.zip`（ポータブル ZIP パッケージ）
-  - `Release\WindowsDiskCleanup_Setup_v1.6.0.exe`（Inno Setup 6 導入環境で自動生成）
+  - `Release\DiskCleanupAuto_v1.7.0.exe`（インストール不要の単独ポータブル実行ファイル）
+  - `Release\WindowsDiskCleanup_Portable_v1.7.0.zip`（ポータブル ZIP パッケージ）
+  - `Release\WindowsDiskCleanup_Setup_v1.7.0.exe`（Inno Setup 6 導入環境で自動生成）
+  - `Release\SHA256SUMS.txt`（SHA-256 検証用チェックサム）
 
-### 2. Inno Setup インストーラー単独コンパイル
+### 3. Inno Setup インストーラー単独コンパイル
 ```cmd
 iscc installer.iss
 ```
-- **生成物**: `Output\WindowsDiskCleanup_Setup_v1.6.0.exe`
+- **生成物**: `Output\WindowsDiskCleanup_Setup_v1.7.0.exe`
 - **対応モード**: 対話型インストール、旧バージョンの完全削除後クリーン再インストール、サイレント展開（`/VERYSILENT /SUPPRESSMSGBOXES`）。
 
 ---

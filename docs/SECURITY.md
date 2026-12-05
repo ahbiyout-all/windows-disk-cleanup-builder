@@ -17,19 +17,27 @@
 
 ## 2. 권한 및 실행 보안 모델 (Privilege & Execution Model)
 
-### 2.1 최소 권한 원칙 및 투명한 UAC 승격
-- Windows 디스크 정리는 시스템 전체의 `cleanmgr.exe` 설정(`HKLM\...\VolumeCaches`)을 조작하므로 로컬 관리자 권한(`Administrators`)이 필수적입니다.
+### 2.1 최소 권한 원칙, 투명한 UAC 승격 및 System32 경로 격리
+- Windows 디스크 정리는 시스템 전체의 `cleanmgr.exe` 설정(`HKLM\...\VolumeCaches`), DISM 컴포넌트 정리 및 작업 스케줄러를 조작하므로 로컬 관리자 권한(`Administrators`)이 필수적입니다.
 - 앱 실행 시 임의의 백도어나 권한 우회 기법을 사용하지 않으며, 표준 Win32 API(`ctypes.windll.shell32.IsUserAnAdmin`)를 통해 사용자에게 Windows UAC 승격 대화상자(`ShellExecuteW "runas"`)를 투명하게 제시합니다.
+- 모든 외부 시스템 도구(`cleanmgr.exe`, `Dism.exe`, `schtasks.exe`, `taskkill.exe`, `takeown.exe`, `icacls.exe`, `attrib.exe`, `cmd.exe`, `netsh.exe`)는 `%SystemRoot%\System32` 절대 경로와 `shell=False` 배열 인자로만 호출하여 CWD 바이너리 하이재킹을 원천 방지합니다.
 
-### 2.2 사용자 데이터 보존 안전 가드레일 (Safe-Guard)
-- Windows 11 대규모 업데이트 후 남는 `%SystemDrive%\Windows.old` (예: `C:\Windows.old`)를 강제 소거할 때, 사용자가 미처 백업하지 못한 중요한 개인 파일(한/영/일 바탕 화면·문서·다운로드·사진·동영상·음악·OneDrive·즐겨찾기 등)이 `Windows.old\Users` 경로에 존재하는지 사전에 검사합니다.
-- 사용자 문서가 발견될 경우 영구 삭제를 즉시 보류하고 경고 안내를 표시하여 데이터 유실 사고를 원천 차단하며, 실제 소거 시에는 `\\?\` 확장 경로를 포함해 잔여 시스템 캐시만 안전하게 정리합니다.
+### 2.2 포터블 Zero-Footprint vs 설치 모드 설정 격리
+- **포터블 모드**: 로컬 디스크나 레지스트리에 사용자 환경설정(`config.json`)을 남기지 않고 안전성이 검증된 기본 프리셋만 자동 실행합니다.
+- **설치(Installed) 모드**: `{app}\installed.marker`가 확인된 환경에서만 `%ProgramData%\DiskCleanupAuto\config.json`(권한 제한 시 `%LOCALAPPDATA%` 폴백)에 사용자 설정을 저장하며, 제거 시 `installed.marker`, 방화벽 규칙 및 예약 작업(`DiskCleanupAuto`)을 함께 삭제합니다.
+
+### 2.3 사용자 데이터 보존 안전 가드레일 & 감지 파일 목록 미리보기
+- `%SystemDrive%\Windows.old`를 정리할 때 한/영/일 표준 개인 폴더(`바탕 화면`/`Desktop`, `문서`/`Documents`, `다운로드`/`Downloads`, `사진`, `동영상`, `음악`, `OneDrive`, `즐겨찾기` 등)를 사전 스캔합니다.
+- 개인 파일이 발견되면 **자동 건너뛰기(Safe Skip)를 100% 유지**하면서, 사용자가 어느 폴더에 어떤 파일이 남아 있어 건너뛰었는지 명확히 파악할 수 있도록 감지된 경로 샘플(최대 15건)을 모달 창으로 투명하게 표시합니다.
 
 ---
 
-## 3. 네트워크 및 방화벽 보안
+## 3. 네트워크, 방화벽 및 배포 무결성(SHA-256) 보안
 
 - **오프라인 로컬 동작**:
-  - 디스크 정리 및 최적화 코어 엔진은 100% 로컬 시스템 내부에서만 동작하며 외부로 사용자 파일이나 사용 패턴을 전송하지 않습니다.
+  - 디스크 정리, Storage Sense 및 DISM 엔진은 100% 로컬 시스템 내부에서만 동작하며 외부로 사용자 파일이나 사용 패턴을 전송하지 않습니다(GitHub Releases 버전 확인만 선택적 1회 읽기 수행).
 - **방화벽 규칙 최소 권한 등록**:
   - Inno Setup 설치 시 등록되는 방화벽 규칙은 해당 실행 파일(`DiskCleanupAuto.exe`)의 정식 경로에 한정되며, 프로그램 제거 시 완전히 삭제됩니다.
+- **배포 바이너리 SHA-256 무결성 검증 & 사용자 확인 후 셀프 업데이트**:
+  - 모든 릴리스마다 `SHA256SUMS.txt`를 함께 배포하여 사용자가 내려받은 `.exe` / `.zip` 파일의 위변조 여부를 해시로 즉시 검증할 수 있습니다.
+  - 인앱 자동 업데이트는 **사용자 명시적 확인(`⚡ 확인 및 자동 업데이트`)** 없이는 절대 실행되지 않으며, 공식 GitHub HTTPS 도메인(`github.com` / `*.githubusercontent.com`)만 허용하고 `SHA256SUMS.txt` 해시 검증 통과 시에만 설치/교체를 수행합니다.

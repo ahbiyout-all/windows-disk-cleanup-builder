@@ -1,6 +1,6 @@
 # 🚀 설치, 배포 및 무인 설치 가이드 (Installation Guide)
 
-본 문서는 **Windows Disk Cleanup Automation Builder (v1.6.0)**의 Inno Setup 설치 프로그램 패키지 배포, 일반 대화형 설치, 기존 버전 자동 제거 후 클린 재설치, 무인(Silent) 설치 옵션 및 Windows 방화벽 규칙 사전 등록 메커니즘을 상세히 설명합니다.
+본 문서는 **Windows Disk Cleanup Automation Builder (v1.7.0)**의 Inno Setup 설치 프로그램 패키지 배포, 일반 대화형 설치, **설치 모드 환경설정(`--settings`)·작업 스케줄러 자동 정리**, 기존 버전 자동 제거 후 클린 재설치, 무인(Silent) 설치 옵션 및 Windows 방화벽 규칙 사전 등록 메커니즘을 상세히 설명합니다.
 
 ---
 
@@ -9,7 +9,7 @@
 - **설치 프로그램 빌더**: Inno Setup 6.x (`installer.iss`)
 - **설치 형식**: **폴더 풀림(Unpacked Multi-File) 개별 파일 설치 구조**
   - 불필요한 개발용 임시 파일, 테스트 로그 및 포터블 중복 파일 제외
-  - 코어 바이너리(`DiskCleanupAuto.exe`), 리소스 디렉터리(`assets/`), 런타임 DLL 개별 배치
+  - 코어 바이너리(`DiskCleanupAuto.exe`), 설치 모드 마커(`installed.marker`), 리소스 디렉터리(`assets/`), 런타임 DLL 개별 배치
 - **설치 기본 디렉터리**: `{autopf}\Windows Disk Cleanup Automation Builder` (`C:\Program Files\...`)
 - **실행 권한 요구사항**: 관리자 권한 (`PrivilegesRequired=admin`)
 - **아키텍처 지원**: 64비트 최적화 (`x64compatible`) 및 32비트 호환
@@ -30,12 +30,13 @@ Inno Setup 마법사는 다음 순서로 안전하게 진행됩니다:
      - **[아니오]**: 설치 즉시 중단 및 안전 종료
 3. **라이선스 선언 및 동의 (`LicenseFile=LICENSE`)**:
    - 공식 MIT 라이선스 전문(`LICENSE`)을 표시하고 사용자 동의 후 다음 단계로 진행합니다.
-4. **설치 진행 및 바탕화면 바로가기 기본 체크 (`[Tasks]` `desktopicon`)**:
-   - 추가 아이콘 작업 단계에서 바탕화면 바로가기 생성 체크박스가 **기본 체크 상태**로 제공되며, 이어서 개별 파일 전개, 바로가기 생성 및 Windows Defender 방화벽 인바운드 규칙 사전 등록을 수행합니다.
+4. **설치 진행, `installed.marker` 생성 및 바로가기 (`[Tasks]` `desktopicon`)**:
+   - 바탕화면 바로가기 기본 체크, 개별 파일 전개, 시작 메뉴 **환경설정(`DiskCleanupAuto.exe --settings`)** 바로가기 등록 및 `CurStepChanged(ssPostInstall)`에서 `{app}\installed.marker`를 생성합니다.
+   - 설치된 상태에서는 앱 실행 시 저장된 `%ProgramData%\DiskCleanupAuto\config.json` 설정으로 **즉시 자동 실행**되며 헤더의 `⚙ 환경설정` 버튼으로 정리 항목·드라이브·스케줄러를 수정할 수 있습니다.
 5. **설치 완료 후 앱 실행 (`[Run]` `postinstall`)**:
    - 완료 화면에서 앱 실행 옵션이 기본 체크 상태로 표시되어 완료 버튼 클릭 시 `DiskCleanupAuto.exe`가 즉시 실행됩니다.
 
-> 💡 **무설치 사용**: 별도 설치 없이 바로 사용하려면 GitHub Releases의 단일 실행 파일(`DiskCleanupAuto_v1.6.0.exe`) 또는 스케줄러·가이드가 포함된 포터블 패키지(`WindowsDiskCleanup_Portable_v1.6.0.zip`)를 사용할 수 있습니다.
+> 💡 **무설치(포터블) 모드**: 별도 설치 없이 바로 사용하려면 `DiskCleanupAuto_v1.7.0.exe` 또는 `WindowsDiskCleanup_Portable_v1.7.0.zip`을 사용하세요. 포터블 모드는 설정 파일을 남기지 않고 안전성이 검증된 기본 작업을 자동으로 진행합니다. 모든 배포 파일은 `SHA256SUMS.txt`로 무결성을 검증할 수 있습니다.
 
 ---
 
@@ -57,10 +58,10 @@ Inno Setup 마법사는 다음 순서로 안전하게 진행됩니다:
 
 ```cmd
 :: 완전 무인 자동 설치 (컴퓨터실 일괄 배포용)
-WindowsDiskCleanup_Setup_v1.6.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+WindowsDiskCleanup_Setup_v1.7.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
 :: 특정 폴더 지정 무인 설치
-WindowsDiskCleanup_Setup_v1.6.0.exe /VERYSILENT /SUPPRESSMSGBOXES /DIR="C:\Tools\DiskCleanup"
+WindowsDiskCleanup_Setup_v1.7.0.exe /VERYSILENT /SUPPRESSMSGBOXES /DIR="C:\Tools\DiskCleanup"
 ```
 
 ### 무인 언인스톨 (Silent Uninstall)
@@ -84,19 +85,19 @@ WindowsDiskCleanup_Setup_v1.6.0.exe /VERYSILENT /SUPPRESSMSGBOXES /DIR="C:\Tools
    ```
 2. **버전 포함 이름 규칙**:
    ```cmd
-   netsh advfirewall firewall add rule name="Windows Disk Cleanup Automation Builder v1.6.0" dir=in action=allow program="C:\Program Files\Windows Disk Cleanup Automation Builder\DiskCleanupAuto.exe" enable=yes profile=any
+   netsh advfirewall firewall add rule name="Windows Disk Cleanup Automation Builder v1.7.0" dir=in action=allow program="C:\Program Files\Windows Disk Cleanup Automation Builder\DiskCleanupAuto.exe" enable=yes profile=any
    ```
 
-### 안전한 언인스톨 정리
-프로그램을 제거할 때(`[UninstallRun]` 섹션), 위에서 등록한 방화벽 규칙 2개를 모두 자동으로 검색하여 깨끗하게 삭제합니다:
+### 안전한 언인스톨 정리 (방화벽 규칙 · 예약 작업 · 설치 마커 자동 삭제)
+프로그램을 제거할 때(`[UninstallRun]` / `[UninstallDelete]` 섹션), 위에서 등록한 방화벽 규칙 2개와 작업 스케줄러에 등록된 `DiskCleanupAuto` 예약 작업(`DelSchTask`), `{app}\installed.marker`를 모두 자동으로 삭제합니다:
 ```cmd
 netsh advfirewall firewall delete rule name="Windows Disk Cleanup Automation Builder"
-netsh advfirewall firewall delete rule name="Windows Disk Cleanup Automation Builder v1.6.0"
+netsh advfirewall firewall delete rule name="Windows Disk Cleanup Automation Builder v1.7.0"
+schtasks /delete /tn "DiskCleanupAuto" /f
 ```
-
 
 ---
 
 ## 🪟 프로그램 추가/제거 (설정 앱) 관리
-- 본 설치 프로그램(`WindowsDiskCleanup_Setup_v1.6.0.exe`)으로 설치된 애플리케이션은 Windows **설정 → 앱 → 설치된 앱(또는 제어판 프로그램 추가/제거)**에 공식 아이콘과 함께 정식 등록됩니다.
-- 언제든지 [제거]를 클릭하여 설치 폴더 및 등록된 방화벽 인바운드 규칙을 한 번에 깨끗하게 소거할 수 있습니다.
+- 본 설치 프로그램(`WindowsDiskCleanup_Setup_v1.7.0.exe`)으로 설치된 애플리케이션은 Windows **설정 → 앱 → 설치된 앱(또는 제어판 프로그램 추가/제거)**에 공식 아이콘과 함께 정식 등록됩니다.
+- 언제든지 [제거]를 클릭하여 설치 폴더, 등록된 방화벽 인바운드 규칙 및 예약 작업을 한 번에 깨끗하게 소거할 수 있습니다.

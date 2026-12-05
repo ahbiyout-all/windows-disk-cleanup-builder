@@ -33,12 +33,17 @@
 | **Phase 23** | 기능·인스톨러·배치 4차 심층 감사 수정 | ✅ 완료 | `v1.6.0` | Inno `DiskCleanupAuto*.exe` 종료·`UninstallString` 파서·커스텀 경로 정리, 한/영/일 가드레일 확장, GitHub JSON `null` 방어, 배치 `$env:` ZIP 경로 수정 |
 | **Phase 24** | 기능·보안·UX 5차 심층 감사 수정 | ✅ 완료 | `v1.6.0` | System32 절대 경로(`_sys32_exe`·`{sys}\netsh.exe`)·`RunOnceId`, 최소화 시 모달 오프스크린 클램핑, 콤보박스 `popdown`·1.2초 오클릭 유예 보호 |
 | **Phase 25** | `v1.6.0` 마이너 정식 릴리스 승격 | ✅ 완료 | `v1.6.0` | 코드·PE 리소스(`1.6.0.0`)·Inno Setup·배치·스케줄러·CI/CD·웹 프리뷰·다국어 문서 전체 `v1.6.0` 일괄 동기화 |
+| **Phase 26** | Win11 DISM/Storage Sense & 멀티 드라이브 사전 스캔 | ✅ 완료 | `v1.7.0` | `Dism.exe /StartComponentCleanup`, Windows 11 `SilentCleanup`/배달 최적화 정리, `DRIVE_FIXED` 열거·휴지통(`SHQueryRecycleBinW`) 및 정리 전 예상 확보 용량(GB) 미리보기 |
+| **Phase 27** | `Windows.old` 감지 파일 목록 Safe-Guard UI | ✅ 완료 | `v1.7.0` | 개인 파일 안전 건너뛰기 유지 및 감지 파일 경로 샘플(최대 15건) 스크롤 모달(`show_safeguard_files_dialog`) + 카운트다운 보호 |
+| **Phase 28** | 포터블 안전 자동 vs 설치 환경설정 듀얼 모드 | ✅ 완료 | `v1.7.0` | Zero-Footprint 포터블 자동 실행 vs `installed.marker` 기반 즉시 실행 + 3탭 `⚙ 환경설정`(정리 항목·드라이브·동작·Windows 작업 스케줄러 통합 제어) |
+| **Phase 29** | 다국어 스케줄러·제거 시 작업 삭제·CI 테스트 & SHA256 | ✅ 완료 | `v1.7.0` | 한/영/일 `register_scheduler.bat`(`Daily`/`Weekly`/`Monthly`/`/DELETE`), Inno `[UninstallRun]` `DelSchTask`, `tests/test_disk_cleanup.py` CI 게이트, `SHA256SUMS.txt` |
+| **Phase 30** | 사용자 확인 후 셀프 업데이트 · `v1.7.0` 정식 릴리스 | ✅ 완료 | `v1.7.0` | GitHub HTTPS 도메인 + `SHA256SUMS.txt` 검증 기반 설치/포터블 셀프 업데이트 엔진 및 전체 소스·문서 `v1.7.0`(`1.7.0.0`) 동기화 |
 
 ---
 
 ## 🔮 차기 릴리스 계획 (Future Work)
 
-1. **Windows 11 신규 스토리지 API 연동**:
-   - `Storage Sense`(저장 공간 센스) 네이티브 API 호출 지원
-2. **오프라인 스크립트 내보내기 프리셋 확장**:
-   - GUI 내 원클릭 `.bat` / `.ps1` 다국어 주석 스크립트 파일 저장 기능 추가
+1. **오프라인 스크립트 내보내기 프리셋 확장**:
+   - GUI 환경설정 창 내 원클릭 `.bat` / `.ps1` 다국어 주석 스크립트 파일 저장 기능 추가
+2. **기업 환경 GPO / JSON 정책 배포 프로파일 지원**:
+   - 중앙 네트워크 공유 경로의 읽기 전용 `policy.json` 프리셋 자동 로드 기능 지원

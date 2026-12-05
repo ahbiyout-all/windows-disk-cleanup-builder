@@ -1,16 +1,16 @@
-# [공식 배포] Windows 디스크 클린 오토 (DiskCleanupAuto v1.6.0)
+# [공식 배포] Windows 디스크 클린 오토 (DiskCleanupAuto v1.7.0)
 
 ---
 
 ### 1. 제목
-[추천] Windows 11/10 무인 디스크 정리 도구 - AhBiYout Windows 디스크 클린 오토 (DiskCleanupAuto v1.6.0)
+[추천] Windows 11/10 무인 디스크 정리 도구 - AhBiYout Windows 디스크 클린 오토 (DiskCleanupAuto v1.7.0)
 
 ---
 
 ### 2. 본문
-Windows PC를 장기간 사용하다 보면 C: 드라이브의 용량이 부족해지고 각종 업데이트 캐시와 임시 파일, 그리고 대규모 기능 업데이트 후 남겨진 `Windows.old` 폴더로 인해 수십 GB의 디스크 공간이 낭비되곤 합니다.
+Windows PC를 장기간 사용하다 보면 C: 드라이브는 물론 보조 고정 드라이브의 용량이 부족해지고 각종 업데이트 캐시(WinSxS), 임시 파일, 그리고 대규모 기능 업데이트 후 남겨진 `Windows.old` 폴더로 인해 수십 GB의 디스크 공간이 낭비되곤 합니다.
 
-**AhBiYout Windows 디스크 클린 오토 (DiskCleanupAuto v1.6.0)**는 Windows 내장 정품 엔진인 `cleanmgr.exe`와 레지스트리 `VolumeCaches`를 안전하게 제어하여, 사용자의 복잡한 클릭 과정 없이 단 한 번의 실행으로 시스템 캐시, 임시 파일, 휴지통, Windows 업데이트 캐시(WinSxS)를 완벽하게 자동 정리해 주는 데스크톱 전용 시스템 정리 유틸리티입니다.
+**AhBiYout Windows 디스크 클린 오토 (DiskCleanupAuto v1.7.0)**는 Windows 내장 정품 엔진인 `cleanmgr.exe`와 **Windows 11 Storage Sense · DISM `/StartComponentCleanup`**, **멀티 드라이브 사전 용량 미리보기**를 결합한 데스크톱 전용 시스템 정리 유틸리티입니다. 특히 **무설치 포터블 버전(안전 프리셋 자동 실행)**과 **설치 버전(환경설정 UI · 작업 스케줄러 통합 제어)** 듀얼 모드를 완벽하게 지원합니다.
 
 #### 💡 핵심 특징
 - **Windows 정품 엔진 활용**: 서드파티 레지스트리 클리너와 달리 OS 공식 디스크 정리 엔진을 사용하여 시스템 손상 위험 0%.
@@ -20,29 +20,28 @@ Windows PC를 장기간 사용하다 보면 C: 드라이브의 용량이 부족�
 ---
 
 ### 3. 업데이트
-- **Windows.old 강제 권한 탈취 & 영구 소거**: 대규모 버전 업데이트 후 잠긴 `%SystemDrive%\Windows.old`를 `takeown` 및 `icacls`로 Administrators 권한 획득 후 `\\?\` 확장 경로 폴백까지 적용해 안전 소거 (15~40GB 즉시 확보).
-- **사용자 개인 파일 보존 안전 가드레일**: `%SystemDrive%\Windows.old\Users` 내 백업되지 않은 개인 데이터 유무를 사전 스캔하여 안전 보호.
-- **Inno Setup 6단계 클린 설치 & 인스톨러 배포**: 설치 시작 시 실행 중인 앱 강제 종료, 기존 설치 감지 시 덮어쓰지 않고 기존 앱 완전 제거 후 클린 설치, MIT 라이선스 동의, 바탕화면 바로가기 기본 체크 및 설치 완료 후 즉시 실행 지원(`/VERYSILENT` 무인 설치 호환).
-- **Windows 방화벽 인바운드 규칙 자동 조용히 등록**: 컴퓨터실/사내 네트워크 환경에서 방화벽 경고 팝업 없이 원활하게 구동되도록 인스톨러 내 자동 등록.
-- **휴지통 비우기 직접 API (`SHEmptyRecycleBinW`) 연동**: 레지스트리 플래그 외에 Win32 API를 직접 호출하여 전 드라이브 휴지통 비우기 신뢰성 100% 보장.
-- **시스템 언어 자동 감지 및 한/영/일 다국어 지원**: OS UI 언어(`GetUserDefaultUILanguage`) 및 브라우저 로케일을 자동 감지하여 UI, 진행 로그, 스크립트 주석을 한국어·영어·일본어로 동적 표시 (수동 전환 콤보박스 및 `README_EN.md`/`README_JA.md` 공식 문서 제공).
-- **브랜딩 및 등록 상표 통일**: 파일 속성 및 UI 명칭을 'AhBiYout Windows 디스크 클린 오토', 등록 상표를 'AhBiYout'으로 공식 지정.
+- **포터블(무설치) vs 설치(Installed) 듀얼 모드**: 포터블 버전은 설정 흔적을 남기지 않고 안전성이 검증된 기본 작업을 자동 실행하며, 설치 버전은 저장된 환경설정으로 즉시 실행되면서 헤더 `⚙ 환경설정` 버튼 및 시작 메뉴 바로가기를 통해 정리 항목 온/오프·드라이브 범위·작업 스케줄러(매일/매주/매월)를 통합 관리합니다.
+- **Windows 11 Storage Sense & DISM `/StartComponentCleanup` 강화**: System32 `Dism.exe` 기반 WinSxS 컴포넌트 정리와 Windows 11 Storage Sense(`SilentCleanup`) 및 배달 최적화 캐시 정리까지 일괄 자동화했습니다.
+- **멀티 드라이브 지원 & 정리 전 예상 용량 미리보기**: 모든 고정 드라이브(`C:`, `D:` 등)의 휴지통(`SHQueryRecycleBinW`)과 캐시·`Windows.old` 크기를 사전 스캔해 총 확보 예상 용량(GB)을 먼저 안내하고 선택한 모든 드라이브를 함께 정리합니다.
+- **`Windows.old` 감지된 파일 목록 모달 & 안전 건너뛰기 유지**: 개인 폴더(`바탕 화면`/`문서`/`다운로드`/OneDrive 등)에 파일이 남아 있으면 안전 건너뛰기를 유지하면서, `"🔍 감지된 파일 목록 보기"` 버튼으로 감지된 경로 목록을 즉시 확인할 수 있습니다.
+- **언인스톨 시 스케줄러 자동 정리 & `SHA256SUMS.txt` 무결성 보장**: 프로그램 제거 시 등록된 예약 작업(`DiskCleanupAuto`)까지 깨끗하게 자동 삭제되며, GitHub CI 자동 테스트 통과 후 모든 배포 파일의 `SHA256SUMS.txt`를 함께 제공합니다.
+- **사용자 확인 후 셀프 업데이트(SHA-256 자동 검증)**: 새 버전이 출시되면 사용자가 업데이트 창에서 승인한 경우에만 신뢰할 수 있는 GitHub HTTPS 경로에서 내려받아 `SHA256SUMS.txt` 검증 후 설치/포터블 버전별 자동 업그레이드 및 재시작을 지원합니다.
 
 ---
 
 ### 4. 앱 그림
 ```text
 +-----------------------------------------------------------------------+
-|  AhBiYout Windows 디스크 클린 오토 (v1.6.0)                       [-] [X]  |
+|  AhBiYout Windows 디스크 클린 오토 (v1.7.0) [⚙ 설정] [한국어]  [-] [X]  |
 +-----------------------------------------------------------------------+
-|  [● 작업 진행 중]                                                     |
+|  [● 작업 진행 중 · 설치 모드]                                         |
 |                                                                       |
-|  상태: 3단계: Windows 디스크 정리 실행 중... (⏱️ 00:18 경과)             |
-|  상세: cleanmgr 엔진이 등록 항목을 순서대로(직렬) 정리하고 있습니다.   |
+|  상태: 3단계: DISM · Storage Sense · cleanmgr 실행 중... (⏱️ 00:18)    |
+|  상세: WinSxS 컴포넌트와 멀티 드라이브 임시 파일을 정리하고 있습니다. |
 |                                                                       |
 |  [========================================] 75%                      |
 |                                                                       |
-|  💾 C: 드라이브 여유 공간: 142.35 GB (+8.42 GB 확보 중)               |
+|  🔎 정리 전 예상 확보: ~12.40 GB | 💾 C:, D: 여유 공간 실시간 측정 중  |
 +-----------------------------------------------------------------------+
 |  개발자: AhBiYout | 공식 블로그: AhBiYoutVibe                        |
 |  소속회사: (주)청운정보시스템 ( cisnet.co.kr )                         |
@@ -57,14 +56,15 @@ Windows PC를 장기간 사용하다 보면 C: 드라이브의 용량이 부족�
 - **공식 릴리스 다운로드 페이지**:  
   👉 [https://github.com/AhBiYout-all/windows-disk-cleanup-builder/releases](https://github.com/AhBiYout-all/windows-disk-cleanup-builder/releases)
 - **제공 파일 형식**:
-  - `WindowsDiskCleanup_Setup_v1.6.0.exe` (표준 Windows 설치형 프로그램)
-  - `DiskCleanupAuto_v1.6.0.exe` (무설치 단독 포터블 실행 파일)
-  - `WindowsDiskCleanup_Portable_v1.6.0.zip` (무설치 포터블 ZIP 패키지 — EXE·스케줄러·라이선스·다국어 가이드 포함)
+  - `WindowsDiskCleanup_Setup_v1.7.0.exe` (표준 Windows 설치형 프로그램 — 환경설정 & 스케줄러 통합)
+  - `DiskCleanupAuto_v1.7.0.exe` (무설치 단독 포터블 실행 파일 — 안전 프리셋 자동 실행)
+  - `WindowsDiskCleanup_Portable_v1.7.0.zip` (무설치 포터블 ZIP 패키지 — EXE·다국어 스케줄러·라이선스·다국어 가이드 포함)
+  - `SHA256SUMS.txt` (SHA-256 무결성 검증 해시 파일)
 
 ---
 
 ### 6. 버전정보
-- **소프트웨어 버전**: `v1.6.0` (빌드 번호: `1.6.0.0`)
+- **소프트웨어 버전**: `v1.7.0` (빌드 번호: `1.7.0.0`)
 - **릴리스 상태**: Stable Production
 - **파일 설명 (FileDescription)**: Windows 디스크 클린 오토
 - **제품 이름 (ProductName)**: Windows 디스크 클린 오토 (DiskCleanupAuto)
@@ -93,6 +93,7 @@ Windows PC를 장기간 사용하다 보면 C: 드라이브의 용량이 부족�
 
 | 버전 | 일자 | 구분 | 주요 변경 내역 요약 |
 | :---: | :---: | :---: | :--- |
+| **`v1.7.0`** | 2026-12-05 | **MINOR** | • 포터블(Zero-Footprint 안전 자동 실행) vs 설치(환경설정·통합 작업 스케줄러 제어) 듀얼 모드 도입<br>• Windows 11 Storage Sense(`SilentCleanup`) & System32 DISM `/StartComponentCleanup` 강화<br>• 멀티 고정 드라이브(`DRIVE_FIXED`) 지원, 정리 전 예상 용량 미리보기(`SHQueryRecycleBinW`) & 전체 휴지통 비우기<br>• `Windows.old` 개인 파일 감지 목록 모달(`🔍 감지된 파일 목록 보기`) 추가 및 안전 건너뛰기 유지<br>• 한/영/일 `register_scheduler.bat`, 언인스톨 시 예약 작업 자동 삭제, CI `unittest` 게이트 & `SHA256SUMS.txt` 추가 |
 | **`v1.6.0`** | 2026-11-24 | **MINOR** | • OS/브라우저 언어 자동 감지 및 1~5단계 전 구간 한/영/일 실시간 언어 전환(영어 `README_EN`/일본어 `README_JA`/인스톨러 `Japanese.isl` 완비)<br>• Inno Setup 6단계 클린 재설치(와일드카드 강제 종료, `unins000` 완료 대기, 커스텀 `/DIR` 잔여 정리, MIT 라이선스, 바탕화면 바로가기, 자동 실행) 및 포터블 ZIP 3종 배포<br>• 동적 `%SystemDrive%` 인식, `\\?\` 260자 돌파, 한/영/일 확장 `Windows.old` 안전 가드레일(동영상·음악·OneDrive 등)<br>• System32 절대 경로(`_sys32_exe`, `{sys}\netsh.exe`) 보안 강화, 최소화 시 모달 클램핑 및 완료 카운트다운 오클릭 방지 |
 | **`v1.5.0`** | 2026-11-23 | **MINOR** | • Windows 11 `Windows.old` 권한 탈취 및 100% 완전 삭제 (`takeown` + `icacls` + `rmtree`) 및 `Previous Installations` 추가<br>• `Windows.old\Users` 개인 문서 보존 안전 가드레일 탑재<br>• 고화질 멀티 해상도 `app.ico` 적용, 제어판 정식 등록, MIT 라이선스 및 AhBiYout 단독 저작권 표준화<br>• GitHub Actions 단일 통합 빌드, 휴지통 직접 비우기 API(`SHEmptyRecycleBinW`) 연동 및 방화벽 인바운드 규칙 등록 |
 | **`v1.4.0`** | 2026-09-07 | **MINOR** | • Win32 커널 동기화(`WaitForSingleObject`) 및 HWND 창 라이프사이클 실시간 후킹 (CPU 0%)<br>• 컴퓨터실/전산실 무인 대량 배포용 2초 주기 쉘 새로고침 및 트레이 가상 스위프<br>• C: 드라이브 여유 공간 실시간 계산 및 확보 용량 안내 (`GetDiskFreeSpaceExW`)<br>• 마우스 호버 즉시 닫기 제스처 & 5초 자동 카운트다운 종료 |

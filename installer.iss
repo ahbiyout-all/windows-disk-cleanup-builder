@@ -1,6 +1,6 @@
 ﻿; =============================================================================
 ; Inno Setup 6.x Deployment Script
-; Project: Windows Disk Cleanup Automation Builder (v1.6.0)
+; Project: Windows Disk Cleanup Automation Builder (v1.7.0)
 ; Developer: AhBiYout (GitHub: AhBiYout-all)
 ; Official Blog: https://ahbiyoutvibe.blogspot.com/
 ; Copyright (c) 2026 AhBiYout. All rights reserved.
@@ -9,14 +9,14 @@
 ; 1. 기존 실행 중인 앱 프로세스 강제 종료 (Force Kill Running App)
 ; 2. 기존 설치 감지 시 기존 버전 완전 제거 후 새로 설치 확인 대화상자 표시
 ; 3. MIT 라이선스 선언 및 동의 (LicenseFile=LICENSE)
-; 4. 폴더 풀림(Unpacked Multi-File) 개별파일 설치 및 방화벽 규칙 자동 등록
-; 5. 바탕화면 바로가기 기본 체크 ([Tasks] desktopicon)
+; 4. 폴더 풀림(Unpacked Multi-File) 개별파일 설치, installed.marker 생성 및 방화벽 규칙 자동 등록
+; 5. 바탕화면 바로가기 기본 체크 ([Tasks] desktopicon) & 시작 메뉴 환경설정 바로가기(--settings)
 ; 6. 설치 완료 후 앱 자동 실행 ([Run] postinstall)
-; 7. 무인 설치 지원 (/SILENT, /VERYSILENT, /SUPPRESSMSGBOXES) & 언인스톨 시 방화벽/레지스트리 정리
+; 7. 무인 설치 지원 (/SILENT, /VERYSILENT, /SUPPRESSMSGBOXES) & 언인스톨 시 방화벽/예약작업/레지스트리 정리
 ; =============================================================================
 
 #define MyAppName "Windows Disk Cleanup Automation Builder"
-#define MyAppVersion "1.6.0"
+#define MyAppVersion "1.7.0"
 #define MyAppPublisher "AhBiYout"
 #define MyAppPublisherURL "https://github.com/AhBiYout-all"
 #define MyAppSupportURL "https://ahbiyoutvibe.blogspot.com/"
@@ -86,13 +86,14 @@ Source: "register_scheduler.bat"; DestDir: "{app}"; Flags: ignoreversion skipifs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\assets\app.ico"; Comment: "{#MyAppName}"
+Name: "{group}\{#MyAppName} (Settings)"; Filename: "{app}\{#MyAppExeName}"; Parameters: "--settings"; IconFilename: "{app}\assets\app.ico"; Comment: "Configure Preferences & Task Scheduler"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"; IconFilename: "{app}\assets\app.ico"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\assets\app.ico"; Tasks: desktopicon
 
 ; =============================================================================
 ; [Run] 설치 후 동작 및 방화벽 규칙 사전 조용히 등록 (Quiet Firewall Registration)
 ; 규칙 1: 기본 이름 (Windows Disk Cleanup Automation Builder)
-; 규칙 2: 버전 정보 포함 이름 (Windows Disk Cleanup Automation Builder v1.6.0)
+; 규칙 2: 버전 정보 포함 이름 (Windows Disk Cleanup Automation Builder v1.7.0)
 ; =============================================================================
 [Run]
 ; 1. 기본 이름 방화벽 규칙 조용히 등록
@@ -100,14 +101,18 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{
 ; 2. 버전 정보 부착된 앱 이름 방화벽 규칙 조용히 등록
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#MyAppName} v{#MyAppVersion}"" dir=in action=allow program=""{app}\{#MyAppExeName}"" enable=yes profile=any"; Flags: runhidden waituntilterminated
 ; 설치 완료 후 앱 실행 (기본 체크)
-Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--installed"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent shellexec
 
 ; =============================================================================
-; [UninstallRun] 제거 시 방화벽 규칙 자동 소거 (Clean Uninstall)
+; [UninstallRun] 제거 시 방화벽 규칙 및 예약 스케줄 작업 자동 소거 (Clean Uninstall)
 ; =============================================================================
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#MyAppName}"""; RunOnceId: "DelFwBase"; Flags: runhidden waituntilterminated
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#MyAppName} v{#MyAppVersion}"""; RunOnceId: "DelFwVer"; Flags: runhidden waituntilterminated
+Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""DiskCleanupAuto"" /f"; RunOnceId: "DelSchTask"; Flags: runhidden waituntilterminated
+
+[UninstallDelete]
+Type: files; Name: "{app}\installed.marker"
 
 ; =============================================================================
 ; [Code] 1) 실행 중인 기존 앱 강제 종료 -> 2) 기존 설치 완전 제거 후 새로 설치
@@ -412,4 +417,13 @@ begin
   // 설치 직전 실행 중인 앱이 다시 열렸을 경우를 대비해 한 번 더 강제 종료
   ForceKillRunningApp();
   Result := '';
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    // 인스톨 모드 판별용 마커 생성 (포터블 ZIP에는 포함되지 않음)
+    SaveStringToFile(ExpandConstant('{app}\installed.marker'), 'installed=1' + #13#10 + 'version={#MyAppVersion}' + #13#10, False);
+  end;
 end;

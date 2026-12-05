@@ -4,6 +4,33 @@
 
 ---
 
+## 🚀 [v1.7.0] - 2026-12-05 (MINOR Release)
+
+### 🔀 포터블 안전 자동 / 설치 환경설정 듀얼 모드 · Win11 DISM & Storage Sense · 멀티 드라이브 · CI 검증 (`Phase 26` ~ `Phase 30`)
+- **버전 마이너 승격 · 사용자 확인 후 셀프 업데이트 · 전체 파이프라인 동기화 (`Phase 30`)**:
+  - 듀얼 런타임 모드·Windows 11 DISM/Storage Sense·멀티 드라이브 사전 용량 미리보기·`Windows.old` 감지 파일 목록 Safe-Guard·CI 단위 테스트 & `SHA256SUMS.txt` 무결성 체크섬을 공식 마이너 릴리스 **`v1.7.0` (`1.7.0.0`)**으로 승격하고, **사용자 확인 후 셀프 업데이트 구조**를 탑재했습니다.
+  - 업데이트 모달에서 사용자가 **`⚡ 확인 및 자동 업데이트`**를 명시적으로 승인하면 신뢰할 수 있는 GitHub HTTPS 도메인 검증 → 실시간 진행률/취소 제어 다운로드 → `SHA256SUMS.txt` 해시 검증을 거쳐 **설치 모드(무인 Inno Setup 업그레이드)** 또는 **포터블 모드(분리형 배치 스왑 후 새 EXE 자동 재실행)**로 안전하게 업데이트됩니다.
+  - 배포 산출물: `WindowsDiskCleanup_Setup_v1.7.0.exe`, `DiskCleanupAuto_v1.7.0.exe`, `WindowsDiskCleanup_Portable_v1.7.0.zip`, `SHA256SUMS.txt`
+
+- **다국어 스케줄러 · 제거 시 예약 작업 자동 삭제 · CI 단위 테스트 & SHA256 (`Phase 29`)**:
+  - `register_scheduler.bat`를 한국어·영어·일본어 OS 로케일 자동 감지형으로 재설계하고 `/LANG:ko|en|ja`, `/DELETE`, `/SILENT`, 대화형 주기 선택(매일/매주/매월) 및 `--installed` 마커 인식을 추가했습니다.
+  - `installer.iss` `[UninstallRun]` 섹션에 `DelSchTask` (`{sys}\schtasks.exe /delete /tn "DiskCleanupAuto" /f`) 및 `[UninstallDelete]` `installed.marker` 정리를 추가해 프로그램 제거 시 예약 작업이 고아 상태로 남지 않도록 개선했습니다.
+  - `tests/test_disk_cleanup.py` 자동 단위 테스트 스위트를 신설해 CI(`.github/workflows/release.yml`) 빌드 전 품질 게이트로 연동하고, 로컬 빌더(`build_exe.py`, `build_exe.bat`) 및 GitHub Actions에서 `SHA256SUMS.txt` 해시 파일을 자동 생성합니다.
+
+- **포터블 안전 자동 모드 vs 설치(Installed) 환경설정 + 스케줄러 통합 (`Phase 28`)**:
+  - **포터블 모드 (Zero-Footprint)**: 설정 파일을 기록하지 않고 안전성이 검증된 기본 프리셋(VolumeCaches, 멀티 드라이브 휴지통, DISM 컴포넌트 정리, Storage Sense, `Windows.old` Safe-Guard 건너뛰기)을 자동으로 진행합니다.
+  - **설치(Installed) 모드**: `{app}\installed.marker`, `unins000.exe` 또는 `--installed`/`--settings` 인자를 자동 감지해 `%ProgramData%\DiskCleanupAuto\config.json`(`%LOCALAPPDATA%` 폴백)에 저장된 설정으로 즉시 자동 실행하며, 헤더 `⚙ 환경설정` 버튼 및 시작 메뉴 `환경설정` 바로가기를 제공합니다.
+  - 3탭 환경설정 창(`정리 항목`, `드라이브 & 동작`, `예약 스케줄러`)에서 VolumeCaches 개별 체크, 휴지통/DISM/Storage Sense/`Windows.old` 온오프, 드라이브 범위(`전체 고정 드라이브` / `시스템 드라이브만`), 자동 닫기 대기 시간(`0~30초`), 알림음/업데이트 확인 및 `schtasks` 기반 매일·매주·매월 예약 작업을 원클릭으로 관리합니다.
+
+- **`Windows.old` 개인 파일 감지 목록 UI 추가 & 안전 건너뛰기 유지 (`Phase 27`)**:
+  - `scan_windows_old_safety()`를 `(has_user_data, total_count, sample_paths)` 구조로 확장해 개인 파일 발견 시 **자동 건너뛰기를 100% 유지**하면서, 화면에 `"🔍 감지된 파일 목록 보기 ({count}건)"` 버튼과 스크롤 모달 창(`show_safeguard_files_dialog()`, 최대 15건 샘플 경로 표시 + 카운트다운 유예 보호)을 추가했습니다.
+
+- **Windows 11 Storage Sense / DISM `/StartComponentCleanup` & 멀티 드라이브 사전 용량 미리보기 (`Phase 26`)**:
+  - System32 `Dism.exe /Online /Cleanup-Image /StartComponentCleanup /Quiet`로 WinSxS 구버전 컴포넌트 캐시를 정리하고, Windows 11 Storage Sense `SilentCleanup` 예약 작업 및 배달 최적화(`DeliveryOptimization\Cache`)·시스템 임시 캐시를 추가 정리합니다.
+  - Win32 `GetLogicalDrives` + `GetDriveTypeW`(`DRIVE_FIXED`) 및 `SHQueryRecycleBinW`를 결합하여 정리 시작 전 드라이브별(예: `C:`, `D:`) 예상 확보 용량(GB)을 사전 스캔·표시하고, 선택한 고정 드라이브 전체에서 휴지통 비우기 및 전후 여유 공간 합산을 수행합니다.
+
+---
+
 ## 🚀 [v1.6.0] - 2026-11-24 (MINOR Release)
 
 ### 🌐 다국어 실시간 전환 · 6단계 클린 재설치 · System32 보안/UX 고도화 (`Phase 18` ~ `Phase 25`)

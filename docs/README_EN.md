@@ -2,15 +2,15 @@
 
 **🌐 Language**: [🇰🇷 한국어](./README.md) | **🇺🇸 English** | [🇯🇵 日本語](./README_JA.md) · ([Repository Root README](../README_EN.md))
 
-Welcome to the official English documentation for **Windows Disk Cleanup Automation Builder (`v1.6.0`)**, a high-performance Windows utility designed to automate `cleanmgr.exe` via Windows Registry (`VolumeCaches`) and safely purge locked `%SystemDrive%\Windows.old` directories, distributed as a standalone portable executable (`.exe`), portable archive (`.zip`), and Inno Setup installer.
+Welcome to the official English documentation for **Windows Disk Cleanup Automation Builder (`v1.7.0`)**, a high-performance Windows utility designed to automate `cleanmgr.exe` (`VolumeCaches`), Windows 11 Storage Sense & DISM `/StartComponentCleanup`, multi-drive cleanup, and personal-file-protected `Windows.old` purging across both Portable and Installed modes.
 
 ---
 
-## 🌐 Multilingual & Localization Support (v1.6.0)
+## 🌐 Multilingual & Dual-Mode Architecture (`v1.7.0`)
 
-Starting with **v1.5.0** and expanded in **v1.6.0**, Disk Cleanup Automation Builder includes **automatic system locale detection** and **real-time runtime switching** (Korean `ko`, English `en`, and Japanese `ja`):
-- **Desktop GUI (`disk_cleanup_gui.py`)**: Detects the Windows OS UI language via Win32 `GetUserDefaultUILanguage()` (with POSIX `locale` fallback) and dynamically localizes all labels, Steps 1–5 live progress logs, `Windows.old` purge status, and GitHub update dialogs. A manual language dropdown lets you switch languages live at any stage.
-- **Inno Setup Installer (`installer.iss`)**: Supports Korean (`Korean.isl`), English (`Default.isl`), and Japanese (`Japanese.isl`), including wildcard process force-kill before install, localized prompt to cleanly uninstall/remove any existing version (including custom `/DIR` paths) before installing (`Yes/No`), MIT license agreement, default-checked desktop shortcut, and post-install auto-launch.
+Building on **v1.5.0–v1.6.0** localization, **v1.7.0** introduces **Dual Runtime Modes**, **Windows 11 Storage Sense + DISM**, **Multi-Drive Pre-Scan**, and **Interactive `Windows.old` Detected File Preview**:
+- **Desktop GUI (`disk_cleanup_gui.py`)**: Detects the Windows OS UI language via `GetUserDefaultUILanguage()`, runs Zero-Footprint safe auto cleanup in **Portable Mode**, and immediately executes saved `%ProgramData%\DiskCleanupAuto\config.json` preferences with an integrated 3-tab `⚙ Settings` & Task Scheduler manager in **Installed Mode**.
+- **Inno Setup Installer (`installer.iss`)**: Supports Korean, English, and Japanese, writes `installed.marker`, installs a Start Menu `--settings` shortcut, performs 6-step clean reinstall, registers firewall rules, and automatically removes the `DiskCleanupAuto` scheduled task on uninstall (`DelSchTask`).
 - **Web Preview Server (`server.js`)**: Automatically detects `navigator.language` and dynamically translates UI sections and generated `.bat` / `.ps1` script comments.
 
 ---
@@ -18,21 +18,21 @@ Starting with **v1.5.0** and expanded in **v1.6.0**, Disk Cleanup Automation Bui
 ## ⚡ Quick Start
 
 ### 1. Installation & Silent Deployment
-Download `WindowsDiskCleanup_Setup_v1.6.0.exe`, `DiskCleanupAuto_v1.6.0.exe`, or `WindowsDiskCleanup_Portable_v1.6.0.zip` from [GitHub Releases](https://github.com/AhBiYout-all/windows-disk-cleanup-builder/releases).
+Download `WindowsDiskCleanup_Setup_v1.7.0.exe`, `DiskCleanupAuto_v1.7.0.exe`, `WindowsDiskCleanup_Portable_v1.7.0.zip`, and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/AhBiYout-all/windows-disk-cleanup-builder/releases).
 
 ```cmd
 :: Silent unattended installation (ideal for lab/enterprise deployment)
-WindowsDiskCleanup_Setup_v1.6.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+WindowsDiskCleanup_Setup_v1.7.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
-:: Silent uninstall
+:: Silent uninstall (also deletes firewall rules & DiskCleanupAuto scheduled task)
 "C:\Program Files\Windows Disk Cleanup Automation Builder\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
 ```
 
 ### 2. Core Safety & Cleanup Pipeline
-1. **UAC Elevation**: Automatically requests Administrator elevation cleanly via `ShellExecuteW("runas")`.
-2. **Registry Activation**: Configures `StateFlags0064 = 2` across 15 `VolumeCaches` items (including `Previous Installations` & `Update Cleanup`).
-3. **Kernel-Synced `cleanmgr.exe`**: Monitors `cleanmgr.exe` via `WaitForSingleObject` & `EnumWindows` HWND hooking and automatically refreshes tray ghost icons.
-4. **Windows.old Safe-Guard**: Scans `%SystemDrive%\Windows.old\Users` (`Desktop`, `Documents`, `Downloads`, `Pictures`) before running 3-step forced purge (`takeown` -> `icacls` -> `rd /s /q` with `\\?\` long-path fallback). If personal files are detected, deletion is safely skipped.
+1. **Pre-Cleanup Multi-Drive Capacity Preview**: Scans fixed drives (`DRIVE_FIXED`), Recycle Bin (`SHQueryRecycleBinW`), caches, and `Windows.old` to preview reclaimable GB per drive before execution.
+2. **Registry, DISM & Storage Sense**: Configures enabled `VolumeCaches` (`StateFlags0064`), invokes System32 `Dism.exe /StartComponentCleanup /Quiet`, and triggers Windows 11 Storage Sense (`SilentCleanup`) + Delivery Optimization cleanup.
+3. **Kernel-Synced `cleanmgr.exe` & Multi-Drive Recycle Bin**: Monitors `cleanmgr.exe` via `WaitForSingleObject` & `EnumWindows`, clears tray ghost icons, and empties Recycle Bin across selected fixed drives.
+4. **Windows.old Safe-Guard with File List Modal**: Pre-scans `%SystemDrive%\Windows.old\Users` (KO/EN/JA personal folders). When personal files exist, safe skip is enforced and the user can inspect detected paths via `"🔍 View Detected Files"`.
 
 ### 3. Local Build (Windows)
 ```cmd
@@ -46,9 +46,9 @@ build_exe.bat
 
 1. **[Installation Guide](./INSTALL.md)** — Inno Setup unpacked deployment, silent switches, and firewall rules.
 2. **[Build & Packaging Guide](./BUILD.md)** — Local batch/Python compilation, PyInstaller + ISCC, and GitHub Actions CI/CD.
-3. **[Patch Notes & Changelog](./PATCH_NOTES.md)** — Detailed release history (`v1.0.0` ~ `v1.6.0`).
-4. **[Security & Privacy Policy](./SECURITY.md)** — UAC model, `.gitignore` rules, and personal data Safe-Guard.
-5. **[Development Roadmap](./ROADMAP.md)** — Completed Phases 1–25 and future enhancements.
+3. **[Patch Notes & Changelog](./PATCH_NOTES.md)** — Detailed release history (`v1.0.0` ~ `v1.7.0`).
+4. **[Security & Privacy Policy](./SECURITY.md)** — UAC model, `.gitignore` rules, SHA-256 verification, and personal data Safe-Guard.
+5. **[Development Roadmap](./ROADMAP.md)** — Completed Phases 1–30 and future enhancements.
 6. **[Blog Post Template](./BLOG_POST.md)** — Markdown draft for technical blogs.
 
 ---
@@ -56,7 +56,7 @@ build_exe.bat
 ## 🛠️ Project Metadata
 
 - **Application Name**: Windows Disk Cleanup Automation Builder (`DiskCleanupAuto`)
-- **Version**: `v1.6.0`
+- **Version**: `v1.7.0`
 - **Developer**: `AhBiYout` (GitHub: `AhBiYout-all`)
 - **Corporate Affiliation**: [(주)청운정보시스템](http://cisnet.co.kr) (`cisnet.co.kr`)
 - **Official Blog**: [https://ahbiyoutvibe.blogspot.com/](https://ahbiyoutvibe.blogspot.com/)
