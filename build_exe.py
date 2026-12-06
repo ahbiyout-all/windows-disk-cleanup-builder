@@ -196,6 +196,90 @@ CLEANUP_ITEMS = [
 
 VALID_WEEKDAYS = ("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
 
+CLEANUP_ITEM_LABELS = {
+    "ko": {
+        "Previous Installations": "이전 Windows 설치",
+        "Update Cleanup": "Windows 업데이트 정리",
+        "Delivery Optimization Files": "배달 최적화 파일",
+        "Temporary Files": "임시 파일",
+        "Recycle Bin": "휴지통",
+        "Temporary Setup Files": "임시 설치 파일",
+        "Setup Log Files": "설치 로그 파일",
+        "Downloaded Program Files": "다운로드한 프로그램 파일",
+        "Internet Cache Files": "인터넷 임시 파일",
+        "Old Chkdsk Files": "오래된 Chkdsk 파일",
+        "Thumbnail Cache": "미리 보기 사진 (썸네일 캐시)",
+        "Device Driver Packages": "장치 드라이버 패키지",
+        "DirectX Shader Cache": "DirectX 셰이더 캐시",
+        "System error memory dump files": "시스템 오류 메모리 덤프 파일",
+        "System error minidump files": "시스템 오류 미니덤프 파일",
+    },
+    "en": {
+        "Previous Installations": "Previous Windows Installations",
+        "Update Cleanup": "Windows Update Cleanup",
+        "Delivery Optimization Files": "Delivery Optimization Files",
+        "Temporary Files": "Temporary Files",
+        "Recycle Bin": "Recycle Bin",
+        "Temporary Setup Files": "Temporary Setup Files",
+        "Setup Log Files": "Setup Log Files",
+        "Downloaded Program Files": "Downloaded Program Files",
+        "Internet Cache Files": "Temporary Internet Files",
+        "Old Chkdsk Files": "Old Chkdsk Files",
+        "Thumbnail Cache": "Thumbnails (Thumbnail Cache)",
+        "Device Driver Packages": "Device Driver Packages",
+        "DirectX Shader Cache": "DirectX Shader Cache",
+        "System error memory dump files": "System error memory dump files",
+        "System error minidump files": "System error minidump files",
+    },
+    "ja": {
+        "Previous Installations": "以前の Windows のインストール",
+        "Update Cleanup": "Windows Update のクリーンアップ",
+        "Delivery Optimization Files": "配信の最適化ファイル",
+        "Temporary Files": "一時ファイル",
+        "Recycle Bin": "ごみ箱",
+        "Temporary Setup Files": "一時セットアップ ファイル",
+        "Setup Log Files": "セットアップ ログ ファイル",
+        "Downloaded Program Files": "ダウンロードされたプログラム ファイル",
+        "Internet Cache Files": "インターネット一時ファイル",
+        "Old Chkdsk Files": "古い Chkdsk ファイル",
+        "Thumbnail Cache": "縮小表示 (サムネイル キャッシュ)",
+        "Device Driver Packages": "デバイス ドライバー パッケージ",
+        "DirectX Shader Cache": "DirectX シェーダー キャッシュ",
+        "System error memory dump files": "システム エラー メモリ ダンプ ファイル",
+        "System error minidump files": "システム エラー ミニダンプ ファイル",
+    },
+}
+
+WEEKDAY_LABELS = {
+    "ko": {
+        "SUN": "일요일 (SUN)",
+        "MON": "월요일 (MON)",
+        "TUE": "화요일 (TUE)",
+        "WED": "수요일 (WED)",
+        "THU": "목요일 (THU)",
+        "FRI": "금요일 (FRI)",
+        "SAT": "토요일 (SAT)",
+    },
+    "en": {
+        "SUN": "Sunday (SUN)",
+        "MON": "Monday (MON)",
+        "TUE": "Tuesday (TUE)",
+        "WED": "Wednesday (WED)",
+        "THU": "Thursday (THU)",
+        "FRI": "Friday (FRI)",
+        "SAT": "Saturday (SAT)",
+    },
+    "ja": {
+        "SUN": "日曜日 (SUN)",
+        "MON": "月曜日 (MON)",
+        "TUE": "火曜日 (TUE)",
+        "WED": "水曜日 (WED)",
+        "THU": "木曜日 (THU)",
+        "FRI": "金曜日 (FRI)",
+        "SAT": "土曜日 (SAT)",
+    },
+}
+
 
 def _match_lang_code(loc_str):
     if not loc_str:
@@ -360,6 +444,7 @@ TRANSLATIONS = {
         "upd_err_untrusted": "신뢰할 수 없는 다운로드 경로가 차단되었습니다.",
         "upd_cancelled": "⚪ 사용자가 업데이트 다운로드를 취소했습니다.",
         "set_win_title": "⚙ 환경설정 및 예약 스케줄 관리 (인스톨 모드)",
+        "set_lang_label": "표시 언어:",
         "set_tab_items": "정리 항목",
         "set_tab_behavior": "드라이브 · 동작",
         "set_tab_schedule": "자동 스케줄",
@@ -493,6 +578,7 @@ TRANSLATIONS = {
         "upd_err_untrusted": "Untrusted download URL was blocked.",
         "upd_cancelled": "⚪ Update download cancelled by user.",
         "set_win_title": "⚙ Preferences & Task Scheduler (Installed Mode)",
+        "set_lang_label": "Language:",
         "set_tab_items": "Cleanup Items",
         "set_tab_behavior": "Drives & Behavior",
         "set_tab_schedule": "Scheduler",
@@ -626,6 +712,7 @@ TRANSLATIONS = {
         "upd_err_untrusted": "信頼できないダウンロード URL がブロックされました。",
         "upd_cancelled": "⚪ ユーザーによりアップデートが中止されました。",
         "set_win_title": "⚙ 環境設定・タスクスケジューラ管理 (インストール版)",
+        "set_lang_label": "表示言語:",
         "set_tab_items": "クリーンアップ項目",
         "set_tab_behavior": "ドライブ・動作",
         "set_tab_schedule": "自動スケジュール",
@@ -671,6 +758,22 @@ def tr(key, **kwargs):
         except Exception:
             return text
     return text
+
+
+def get_cleanup_item_label(item, lang=None):
+    """VolumeCaches 정규 키에 대응하는 다국어 UI 표시 이름을 반환합니다."""
+    use_lang = lang or current_lang[0]
+    lang_map = CLEANUP_ITEM_LABELS.get(use_lang, CLEANUP_ITEM_LABELS["ko"])
+    return lang_map.get(item, CLEANUP_ITEM_LABELS["ko"].get(item, item))
+
+
+def get_weekday_label(code, lang=None):
+    """schtasks 요일 코드(SUN~SAT)에 대응하는 다국어 표시 이름을 반환합니다."""
+    use_lang = lang or current_lang[0]
+    norm = str(code or "SUN").strip().upper()
+    lang_map = WEEKDAY_LABELS.get(use_lang, WEEKDAY_LABELS["ko"])
+    return lang_map.get(norm, WEEKDAY_LABELS["ko"].get(norm, norm))
+
 
 
 def get_portable_safe_profile():
@@ -2223,7 +2326,7 @@ def perform_cleanup(
 # =============================================================================
 # 8. 환경설정 & 예약 스케줄 통합 관리 모달 (인스톨 모드 전용)
 # =============================================================================
-def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=False):
+def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=False, on_lang_sync_cb=None):
     """인스톨 모드 환경설정(정리 항목, 드라이브, 동작, Windows 작업 스케줄러) 모달"""
     if _exit_started[0] or _settings_dialog_open[0]:
         return
@@ -2277,18 +2380,52 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
         dialog.bind("<Escape>", lambda e: close_dlg())
         dialog.bind("<Destroy>", on_destroy)
 
+        # 상단 헤더 바 (설정 창 제목 + 언어 선택기 - 단독 --settings 실행 포함 즉시 전환 지원)
+        dlg_header = tk.Frame(dialog, bg="#f1f5f9", padx=12, pady=8, bd=1, relief="flat")
+        dlg_header.pack(fill="x", side="top")
+
+        dlg_title_lbl = tk.Label(
+            dlg_header,
+            text=tr("set_win_title"),
+            font=("Segoe UI", 9, "bold"),
+            fg="#0f172a",
+            bg="#f1f5f9",
+            anchor="w",
+        )
+        dlg_title_lbl.pack(side="left", fill="x", expand=True)
+
+        dlg_lang_var = tk.StringVar(value=LANG_LABELS.get(current_lang[0], LANG_LABELS["ko"]))
+        dlg_lang_combo = ttk.Combobox(
+            dlg_header,
+            textvariable=dlg_lang_var,
+            values=list(LANG_LABELS.values()),
+            width=13,
+            state="readonly",
+        )
+        dlg_lang_combo.pack(side="right")
+
+        dlg_lang_lbl = tk.Label(
+            dlg_header,
+            text=tr("set_lang_label"),
+            font=("Segoe UI", 8),
+            fg="#475569",
+            bg="#f1f5f9",
+        )
+        dlg_lang_lbl.pack(side="right", padx=(8, 4))
+
         # 하단 버튼 영역 먼저 배치 (클리핑 방지)
         footer_bar = tk.Frame(dialog, bg="#f1f5f9", padx=14, pady=10, bd=1, relief="raised")
         footer_bar.pack(fill="x", side="bottom")
 
         feedback_lbl = tk.Label(footer_bar, text="", font=("Segoe UI", 8), fg="#059669", bg="#f1f5f9")
         feedback_lbl.pack(anchor="w", pady=(0, 6))
+        last_feedback_state = {"kind": None, "err": ""}
 
         btn_row = tk.Frame(footer_bar, bg="#f1f5f9")
         btn_row.pack(fill="x")
 
         nb = ttk.Notebook(dialog)
-        nb.pack(fill="both", expand=True, padx=12, pady=(10, 6))
+        nb.pack(fill="both", expand=True, padx=12, pady=(8, 6))
 
         tab1 = tk.Frame(nb, bg="#ffffff", padx=12, pady=10)
         tab2 = tk.Frame(nb, bg="#ffffff", padx=12, pady=10)
@@ -2308,8 +2445,10 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             for v in item_vars.values():
                 v.set(val)
 
-        tk.Button(top_t1, text=tr("set_select_all"), font=("Segoe UI", 8), bg="#e2e8f0", relief="flat", padx=8, pady=2, command=lambda: set_all_items(True)).pack(side="left", padx=(0, 6))
-        tk.Button(top_t1, text=tr("set_deselect_all"), font=("Segoe UI", 8), bg="#e2e8f0", relief="flat", padx=8, pady=2, command=lambda: set_all_items(False)).pack(side="left")
+        btn_sel_all = tk.Button(top_t1, text=tr("set_select_all"), font=("Segoe UI", 8), bg="#e2e8f0", relief="flat", padx=8, pady=2, command=lambda: set_all_items(True))
+        btn_sel_all.pack(side="left", padx=(0, 6))
+        btn_desel_all = tk.Button(top_t1, text=tr("set_deselect_all"), font=("Segoe UI", 8), bg="#e2e8f0", relief="flat", padx=8, pady=2, command=lambda: set_all_items(False))
+        btn_desel_all.pack(side="left")
 
         list_wrap = tk.Frame(tab1, bg="#ffffff", bd=1, relief="groove")
         list_wrap.pack(fill="both", expand=True, pady=(0, 8))
@@ -2321,76 +2460,125 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
         canvas.configure(yscrollcommand=vsb.set)
         vsb.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
+
+        def _on_list_mousewheel(event):
+            try:
+                delta = int(-1 * (event.delta / 120)) if getattr(event, "delta", 0) else 0
+                if delta:
+                    canvas.yview_scroll(delta, "units")
+            except Exception:
+                pass
+
+        canvas.bind("<MouseWheel>", _on_list_mousewheel)
+        inner.bind("<MouseWheel>", _on_list_mousewheel)
+
+        item_checks = {}
         for it in CLEANUP_ITEMS:
-            tk.Checkbutton(inner, text=it, variable=item_vars[it], bg="#ffffff", anchor="w", font=("Segoe UI", 8)).pack(fill="x", padx=6, pady=1)
+            cb = tk.Checkbutton(
+                inner,
+                text=get_cleanup_item_label(it),
+                variable=item_vars[it],
+                bg="#ffffff",
+                anchor="w",
+                font=("Segoe UI", 8),
+            )
+            cb.pack(fill="x", padx=6, pady=1)
+            cb.bind("<MouseWheel>", _on_list_mousewheel)
+            item_checks[it] = cb
 
         var_recycle = tk.BooleanVar(value=cfg["enable_recycle_bin"])
         var_dism = tk.BooleanVar(value=cfg["enable_dism_cleanup"])
         var_ss = tk.BooleanVar(value=cfg["enable_storage_sense_cache"])
         var_winold = tk.BooleanVar(value=cfg["enable_windows_old_cleanup"])
 
+        opt_checks = []
         for v_var, t_key in (
             (var_recycle, "set_opt_recycle"),
             (var_dism, "set_opt_dism"),
             (var_ss, "set_opt_storage_sense"),
             (var_winold, "set_opt_winold"),
         ):
-            tk.Checkbutton(tab1, text=tr(t_key), variable=v_var, bg="#ffffff", anchor="w", font=("Segoe UI", 8, "bold")).pack(fill="x", pady=1)
+            opt_cb = tk.Checkbutton(tab1, text=tr(t_key), variable=v_var, bg="#ffffff", anchor="w", font=("Segoe UI", 8, "bold"))
+            opt_cb.pack(fill="x", pady=1)
+            opt_checks.append((opt_cb, t_key))
 
         # --- Tab 2: Drives & Behavior ---
         var_scope = tk.StringVar(value=cfg["drive_scope"])
-        tk.Label(tab2, text=tr("set_drive_label"), bg="#ffffff", fg="#0f172a", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(2, 4))
-        tk.Radiobutton(tab2, text=tr("set_drive_all"), variable=var_scope, value="all_fixed", bg="#ffffff", font=("Segoe UI", 8)).pack(anchor="w", padx=10, pady=2)
-        tk.Radiobutton(tab2, text=tr("set_drive_sys", drive=SYSTEM_DRIVE), variable=var_scope, value="system_only", bg="#ffffff", font=("Segoe UI", 8)).pack(anchor="w", padx=10, pady=(2, 10))
+        lbl_drive = tk.Label(tab2, text=tr("set_drive_label"), bg="#ffffff", fg="#0f172a", font=("Segoe UI", 9, "bold"))
+        lbl_drive.pack(anchor="w", pady=(2, 4))
+        rb_drive_all = tk.Radiobutton(tab2, text=tr("set_drive_all"), variable=var_scope, value="all_fixed", bg="#ffffff", font=("Segoe UI", 8))
+        rb_drive_all.pack(anchor="w", padx=10, pady=2)
+        rb_drive_sys = tk.Radiobutton(tab2, text=tr("set_drive_sys", drive=SYSTEM_DRIVE), variable=var_scope, value="system_only", bg="#ffffff", font=("Segoe UI", 8))
+        rb_drive_sys.pack(anchor="w", padx=10, pady=(2, 10))
 
         ac_row = tk.Frame(tab2, bg="#ffffff")
         ac_row.pack(fill="x", pady=(4, 10))
-        tk.Label(ac_row, text=tr("set_autoclose_label"), bg="#ffffff", font=("Segoe UI", 8, "bold")).pack(side="left")
+        lbl_autoclose = tk.Label(ac_row, text=tr("set_autoclose_label"), bg="#ffffff", font=("Segoe UI", 8, "bold"))
+        lbl_autoclose.pack(side="left")
         var_autoclose = tk.IntVar(value=cfg["auto_close_sec"])
         tk.Spinbox(ac_row, from_=0, to=30, textvariable=var_autoclose, width=5).pack(side="right")
 
         var_sound = tk.BooleanVar(value=cfg["play_sound"])
         var_updates = tk.BooleanVar(value=cfg["check_updates"])
-        tk.Checkbutton(tab2, text=tr("set_opt_sound"), variable=var_sound, bg="#ffffff", font=("Segoe UI", 8)).pack(anchor="w", pady=3)
-        tk.Checkbutton(tab2, text=tr("set_opt_updates"), variable=var_updates, bg="#ffffff", font=("Segoe UI", 8)).pack(anchor="w", pady=3)
+        cb_sound = tk.Checkbutton(tab2, text=tr("set_opt_sound"), variable=var_sound, bg="#ffffff", font=("Segoe UI", 8))
+        cb_sound.pack(anchor="w", pady=3)
+        cb_updates = tk.Checkbutton(tab2, text=tr("set_opt_updates"), variable=var_updates, bg="#ffffff", font=("Segoe UI", 8))
+        cb_updates.pack(anchor="w", pady=3)
 
         # --- Tab 3: Scheduler ---
         sched = cfg["schedule"]
         var_sched_en = tk.BooleanVar(value=sched["enabled"])
-        tk.Checkbutton(tab3, text=tr("set_sched_enable"), variable=var_sched_en, bg="#ffffff", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(2, 8))
+        cb_sched_en = tk.Checkbutton(tab3, text=tr("set_sched_enable"), variable=var_sched_en, bg="#ffffff", font=("Segoe UI", 9, "bold"))
+        cb_sched_en.pack(anchor="w", pady=(2, 8))
 
-        freq_map = {
-            "daily": tr("set_freq_daily"),
-            "weekly": tr("set_freq_weekly"),
-            "monthly": tr("set_freq_monthly"),
-        }
-        freq_rev = {v: k for k, v in freq_map.items()}
-        var_freq_lbl = tk.StringVar(value=freq_map.get(sched["frequency"], freq_map["weekly"]))
+        def _build_freq_maps():
+            f_map = {
+                "daily": tr("set_freq_daily"),
+                "weekly": tr("set_freq_weekly"),
+                "monthly": tr("set_freq_monthly"),
+            }
+            return f_map, {v: k for k, v in f_map.items()}
 
+        def _build_weekday_maps():
+            w_map = {wd: get_weekday_label(wd) for wd in VALID_WEEKDAYS}
+            return w_map, {v: k for k, v in w_map.items()}
+
+        sched_maps = {}
+        sched_maps["freq_map"], sched_maps["freq_rev"] = _build_freq_maps()
+        sched_maps["weekday_map"], sched_maps["weekday_rev"] = _build_weekday_maps()
+
+        var_freq_lbl = tk.StringVar(value=sched_maps["freq_map"].get(sched["frequency"], sched_maps["freq_map"]["weekly"]))
         f_row = tk.Frame(tab3, bg="#ffffff")
         f_row.pack(fill="x", pady=4)
-        tk.Label(f_row, text=tr("set_sched_freq"), bg="#ffffff", font=("Segoe UI", 8)).pack(side="left")
-        ttk.Combobox(f_row, textvariable=var_freq_lbl, values=list(freq_map.values()), state="readonly", width=18).pack(side="right")
+        lbl_freq = tk.Label(f_row, text=tr("set_sched_freq"), bg="#ffffff", font=("Segoe UI", 8))
+        lbl_freq.pack(side="left")
+        freq_combo = ttk.Combobox(f_row, textvariable=var_freq_lbl, values=list(sched_maps["freq_map"].values()), state="readonly", width=20)
+        freq_combo.pack(side="right")
 
+        var_weekday_lbl = tk.StringVar(value=sched_maps["weekday_map"].get(sched["weekday"], sched_maps["weekday_map"]["SUN"]))
         w_row = tk.Frame(tab3, bg="#ffffff")
         w_row.pack(fill="x", pady=4)
-        tk.Label(w_row, text=tr("set_sched_weekday"), bg="#ffffff", font=("Segoe UI", 8)).pack(side="left")
-        var_weekday = tk.StringVar(value=sched["weekday"])
-        ttk.Combobox(w_row, textvariable=var_weekday, values=list(VALID_WEEKDAYS), state="readonly", width=18).pack(side="right")
+        lbl_weekday = tk.Label(w_row, text=tr("set_sched_weekday"), bg="#ffffff", font=("Segoe UI", 8))
+        lbl_weekday.pack(side="left")
+        weekday_combo = ttk.Combobox(w_row, textvariable=var_weekday_lbl, values=list(sched_maps["weekday_map"].values()), state="readonly", width=20)
+        weekday_combo.pack(side="right")
 
         m_row = tk.Frame(tab3, bg="#ffffff")
         m_row.pack(fill="x", pady=4)
-        tk.Label(m_row, text=tr("set_sched_monthday"), bg="#ffffff", font=("Segoe UI", 8)).pack(side="left")
+        lbl_monthday = tk.Label(m_row, text=tr("set_sched_monthday"), bg="#ffffff", font=("Segoe UI", 8))
+        lbl_monthday.pack(side="left")
         var_monthday = tk.IntVar(value=sched["monthday"])
-        tk.Spinbox(m_row, from_=1, to=28, textvariable=var_monthday, width=18).pack(side="right")
+        tk.Spinbox(m_row, from_=1, to=28, textvariable=var_monthday, width=20).pack(side="right")
 
         t_row = tk.Frame(tab3, bg="#ffffff")
         t_row.pack(fill="x", pady=4)
-        tk.Label(t_row, text=tr("set_sched_time"), bg="#ffffff", font=("Segoe UI", 8)).pack(side="left")
+        lbl_time = tk.Label(t_row, text=tr("set_sched_time"), bg="#ffffff", font=("Segoe UI", 8))
+        lbl_time.pack(side="left")
         var_time = tk.StringVar(value=sched["time"])
-        tk.Entry(t_row, textvariable=var_time, width=20).pack(side="right")
+        tk.Entry(t_row, textvariable=var_time, width=22).pack(side="right")
 
         is_reg = query_windows_scheduler_status()
+        sched_status_state = {"registered": is_reg}
         sched_status_lbl = tk.Label(
             tab3,
             text=tr("set_sched_status_on", task=SCHEDULE_TASK_NAME) if is_reg else tr("set_sched_status_off"),
@@ -2421,8 +2609,8 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
                 "check_updates": bool(var_updates.get()),
                 "schedule": {
                     "enabled": bool(var_sched_en.get()),
-                    "frequency": freq_rev.get(var_freq_lbl.get(), "weekly"),
-                    "weekday": var_weekday.get(),
+                    "frequency": sched_maps["freq_rev"].get(var_freq_lbl.get(), "weekly"),
+                    "weekday": sched_maps["weekday_rev"].get(var_weekday_lbl.get(), "SUN"),
                     "monthday": md_val,
                     "time": var_time.get().strip(),
                 },
@@ -2442,8 +2630,8 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             var_sound.set(dflt["play_sound"])
             var_updates.set(dflt["check_updates"])
             var_sched_en.set(False)
-            var_freq_lbl.set(freq_map["weekly"])
-            var_weekday.set("SUN")
+            var_freq_lbl.set(sched_maps["freq_map"]["weekly"])
+            var_weekday_lbl.set(sched_maps["weekday_map"]["SUN"])
             var_monthday.set(1)
             var_time.set("03:00")
 
@@ -2452,26 +2640,106 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             save_installed_config(new_cfg)
             ok_sched, err_sched = sync_windows_scheduler(new_cfg["schedule"])
             now_reg = query_windows_scheduler_status()
+            sched_status_state["registered"] = now_reg
             sched_status_lbl.config(
                 text=tr("set_sched_status_on", task=SCHEDULE_TASK_NAME) if now_reg else tr("set_sched_status_off"),
                 fg="#059669" if now_reg else "#64748b",
             )
             if ok_sched:
+                last_feedback_state["kind"] = "saved"
+                last_feedback_state["err"] = ""
                 feedback_lbl.config(text=tr("set_saved_msg"), fg="#059669")
             else:
-                feedback_lbl.config(text=tr("set_sched_err", err=err_sched[:60]), fg="#d97706")
+                last_feedback_state["kind"] = "err"
+                last_feedback_state["err"] = err_sched[:60]
+                feedback_lbl.config(text=tr("set_sched_err", err=last_feedback_state["err"]), fg="#d97706")
             if on_saved_cb:
                 on_saved_cb(new_cfg, run_now=run_now)
             if run_now:
                 run_now_requested[0] = True
                 close_dlg()
 
-        tk.Button(btn_row, text=tr("set_btn_reset"), font=("Segoe UI", 8), bg="#e2e8f0", fg="#334155", relief="flat", padx=10, pady=5, command=_do_reset, cursor="hand2").pack(side="left")
-        tk.Button(btn_row, text=tr("set_btn_close"), font=("Segoe UI", 8), bg="#e2e8f0", fg="#475569", relief="flat", padx=10, pady=5, command=close_dlg, cursor="hand2").pack(side="right", padx=(6, 0))
-        tk.Button(btn_row, text=tr("set_btn_save_run"), font=("Segoe UI", 8, "bold"), bg="#2563eb", fg="white", relief="flat", padx=10, pady=5, command=lambda: _do_save(True), cursor="hand2").pack(side="right", padx=(6, 0))
-        tk.Button(btn_row, text=tr("set_btn_save"), font=("Segoe UI", 8, "bold"), bg="#059669", fg="white", relief="flat", padx=10, pady=5, command=lambda: _do_save(False), cursor="hand2").pack(side="right")
+        btn_reset = tk.Button(btn_row, text=tr("set_btn_reset"), font=("Segoe UI", 8), bg="#e2e8f0", fg="#334155", relief="flat", padx=10, pady=5, command=_do_reset, cursor="hand2")
+        btn_reset.pack(side="left")
+        btn_close = tk.Button(btn_row, text=tr("set_btn_close"), font=("Segoe UI", 8), bg="#e2e8f0", fg="#475569", relief="flat", padx=10, pady=5, command=close_dlg, cursor="hand2")
+        btn_close.pack(side="right", padx=(6, 0))
+        btn_save_run = tk.Button(btn_row, text=tr("set_btn_save_run"), font=("Segoe UI", 8, "bold"), bg="#2563eb", fg="white", relief="flat", padx=10, pady=5, command=lambda: _do_save(True), cursor="hand2")
+        btn_save_run.pack(side="right", padx=(6, 0))
+        btn_save = tk.Button(btn_row, text=tr("set_btn_save"), font=("Segoe UI", 8, "bold"), bg="#059669", fg="white", relief="flat", padx=10, pady=5, command=lambda: _do_save(False), cursor="hand2")
+        btn_save.pack(side="right")
 
-        _clamp_modal_geometry(root, dialog, 500, 440)
+        def _on_dlg_lang_change(event=None):
+            _last_ui_interaction[0] = time.time()
+            cur_freq_code = sched_maps["freq_rev"].get(var_freq_lbl.get(), "weekly")
+            cur_weekday_code = sched_maps["weekday_rev"].get(var_weekday_lbl.get(), "SUN")
+
+            sel = dlg_lang_var.get()
+            if "EN" in sel:
+                current_lang[0] = "en"
+            elif "JA" in sel:
+                current_lang[0] = "ja"
+            else:
+                current_lang[0] = "ko"
+
+            dialog.title(tr("set_win_title"))
+            dlg_title_lbl.config(text=tr("set_win_title"))
+            dlg_lang_lbl.config(text=tr("set_lang_label"))
+            nb.tab(0, text=tr("set_tab_items"))
+            nb.tab(1, text=tr("set_tab_behavior"))
+            nb.tab(2, text=tr("set_tab_schedule"))
+
+            btn_sel_all.config(text=tr("set_select_all"))
+            btn_desel_all.config(text=tr("set_deselect_all"))
+            for it, cb_w in item_checks.items():
+                cb_w.config(text=get_cleanup_item_label(it))
+            for opt_cb, t_key in opt_checks:
+                opt_cb.config(text=tr(t_key))
+
+            lbl_drive.config(text=tr("set_drive_label"))
+            rb_drive_all.config(text=tr("set_drive_all"))
+            rb_drive_sys.config(text=tr("set_drive_sys", drive=SYSTEM_DRIVE))
+            lbl_autoclose.config(text=tr("set_autoclose_label"))
+            cb_sound.config(text=tr("set_opt_sound"))
+            cb_updates.config(text=tr("set_opt_updates"))
+
+            cb_sched_en.config(text=tr("set_sched_enable"))
+            lbl_freq.config(text=tr("set_sched_freq"))
+            lbl_weekday.config(text=tr("set_sched_weekday"))
+            lbl_monthday.config(text=tr("set_sched_monthday"))
+            lbl_time.config(text=tr("set_sched_time"))
+
+            sched_maps["freq_map"], sched_maps["freq_rev"] = _build_freq_maps()
+            sched_maps["weekday_map"], sched_maps["weekday_rev"] = _build_weekday_maps()
+            freq_combo.config(values=list(sched_maps["freq_map"].values()))
+            var_freq_lbl.set(sched_maps["freq_map"].get(cur_freq_code, sched_maps["freq_map"]["weekly"]))
+            weekday_combo.config(values=list(sched_maps["weekday_map"].values()))
+            var_weekday_lbl.set(sched_maps["weekday_map"].get(cur_weekday_code, sched_maps["weekday_map"]["SUN"]))
+
+            is_now_reg = sched_status_state["registered"]
+            sched_status_lbl.config(
+                text=tr("set_sched_status_on", task=SCHEDULE_TASK_NAME) if is_now_reg else tr("set_sched_status_off")
+            )
+
+            btn_reset.config(text=tr("set_btn_reset"))
+            btn_close.config(text=tr("set_btn_close"))
+            btn_save_run.config(text=tr("set_btn_save_run"))
+            btn_save.config(text=tr("set_btn_save"))
+
+            if last_feedback_state["kind"] == "saved":
+                feedback_lbl.config(text=tr("set_saved_msg"))
+            elif last_feedback_state["kind"] == "err":
+                feedback_lbl.config(text=tr("set_sched_err", err=last_feedback_state["err"]))
+
+            if on_lang_sync_cb:
+                try:
+                    on_lang_sync_cb()
+                except Exception:
+                    pass
+
+        dlg_lang_combo.bind("<<ComboboxSelected>>", _on_dlg_lang_change)
+        dlg_lang_combo.bind("<Button-1>", lambda e: _last_ui_interaction.__setitem__(0, time.time()))
+
+        _clamp_modal_geometry(root, dialog, 520, 480)
     except Exception:
         _settings_dialog_open[0] = False
 
@@ -2952,9 +3220,19 @@ def main():
                     pass
                 _start_cleanup_worker()
 
+        def _sync_lang_from_dialog():
+            lang_var.set(LANG_LABELS.get(current_lang[0], LANG_LABELS["ko"]))
+            on_lang_change()
+
         def _open_settings_from_main():
             _halt_cleanup_for_settings()
-            show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=False)
+            show_settings_dialog(
+                root,
+                profile_holder[0],
+                on_saved_cb=_on_settings_saved,
+                standalone=False,
+                on_lang_sync_cb=_sync_lang_from_dialog,
+            )
 
         btn_settings = tk.Button(
             header_frame,
@@ -3084,10 +3362,14 @@ def main():
         except Exception:
             pass
 
+    def _sync_main_lang_from_dlg():
+        lang_var.set(LANG_LABELS.get(current_lang[0], LANG_LABELS["ko"]))
+        on_lang_change()
+
     if is_standalone_settings:
         # --settings 단독 실행: 메인 앱 창과 자동 정리 실행 없이 설정 창만 즉시 표시하여 저장 가능
         threading.Thread(target=_bg_prescan, daemon=True).start()
-        root.after(80, lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=True))
+        root.after(80, lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=True, on_lang_sync_cb=_sync_main_lang_from_dlg))
     elif is_installed_mode:
         # 인스톨 모드 일반 실행: 사전 스캔 + 1.6초 대기 중 '⚙ 환경설정' 클릭 시 메인 정리를 취소하고 설정만 저장 가능
         threading.Thread(target=_bg_prescan, daemon=True).start()

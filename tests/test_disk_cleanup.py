@@ -47,6 +47,29 @@ class TestSemVerAndLocale(unittest.TestCase):
                 lang_ph = set(ph_pattern.findall(gui.TRANSLATIONS[lang][k]))
                 self.assertEqual(lang_ph, ko_ph, f"Placeholder mismatch for '{k}' in '{lang}'")
 
+    def test_settings_item_and_weekday_localization(self):
+        for lang in ("ko", "en", "ja"):
+            item_labels = [gui.get_cleanup_item_label(it, lang=lang) for it in gui.CLEANUP_ITEMS]
+            self.assertEqual(len(item_labels), len(gui.CLEANUP_ITEMS))
+            self.assertEqual(len(set(item_labels)), len(gui.CLEANUP_ITEMS), f"Duplicate item label in {lang}")
+            for it, lbl in zip(gui.CLEANUP_ITEMS, item_labels):
+                self.assertTrue(isinstance(lbl, str) and len(lbl.strip()) > 0)
+                if lang in ("ko", "ja"):
+                    self.assertNotEqual(lbl, it, f"Unlocalized cleanup item '{it}' for {lang}")
+
+            weekday_labels = [gui.get_weekday_label(wd, lang=lang) for wd in gui.VALID_WEEKDAYS]
+            self.assertEqual(len(weekday_labels), 7)
+            self.assertEqual(len(set(weekday_labels)), 7)
+            for wd, lbl in zip(gui.VALID_WEEKDAYS, weekday_labels):
+                self.assertIn(f"({wd})", lbl)
+                if lang == "ko":
+                    self.assertIn("요일", lbl)
+                elif lang == "ja":
+                    self.assertIn("曜日", lbl)
+                else:
+                    self.assertIn("day", lbl.lower())
+
+
 
 class TestRuntimeModesAndConfig(unittest.TestCase):
     def test_portable_vs_installed_detection(self):

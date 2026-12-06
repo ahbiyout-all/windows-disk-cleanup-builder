@@ -16,6 +16,7 @@
     - `run_storage_sense_cleanup` 및 `force_purge_windows_old` 내부 루프·외부 도구 단계를 중단/일시중지 가능(`stop_check_cb`/`pause_wait_cb`)하게 전환했습니다.
     - 5단계 완료 카운트다운 중 `⏸ 일시중지` 상태에서 마우스 호버(`on_mouse_action`)로 창이 즉시 닫히던 UX 버그를 차단하고, `auto_close_sec=0` 설정 시 완료 배너 표시를 보장했습니다.
     - 포터블 셀프 업데이트 배치 스크립트에 `chcp 65001 >nul 2>&1`을 추가해 한글·일본어 사용자 폴더 경로 복사 실패를 방지하고, 설정 저장 시 사전 스캔 배너 실시간 갱신 및 `TestVersionConsistency` 자동 검증을 추가했습니다.
+    - 환경설정 모달의 VolumeCaches 정리 항목 15종·작업 스케줄러 요일(`SUN`~`SAT`)을 한국어·영어·일본어로 완전 현지화하고, `--settings` 단독 실행 시에도 설정 창 상단에서 언어를 실시간 전환할 수 있도록 개선했습니다.
   - 배포 산출물: `WindowsDiskCleanup_Setup_v1.7.0.exe`, `DiskCleanupAuto_v1.7.0.exe`, `WindowsDiskCleanup_Portable_v1.7.0.zip`, `SHA256SUMS.txt`
 
 - **다국어 스케줄러 · 제거 시 예약 작업 자동 삭제 · CI 단위 테스트 & SHA256 (`Phase 29`)**:
