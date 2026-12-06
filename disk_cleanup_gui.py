@@ -264,6 +264,29 @@ WEEKDAY_LABELS = {
     },
 }
 
+VALID_STARTUP_DELAYS = (0, 10, 30, 60)
+
+STARTUP_DELAY_LABELS = {
+    "ko": {
+        0: "즉시 시작",
+        10: "10초 후 시작",
+        30: "30초 후 시작",
+        60: "1분 후 시작",
+    },
+    "en": {
+        0: "Start Immediately",
+        10: "Start in 10 seconds",
+        30: "Start in 30 seconds",
+        60: "Start in 1 minute",
+    },
+    "ja": {
+        0: "すぐに開始",
+        10: "10秒後に開始",
+        30: "30秒後に開始",
+        60: "1分後に開始",
+    },
+}
+
 
 def _match_lang_code(loc_str):
     if not loc_str:
@@ -339,6 +362,7 @@ TRANSLATIONS = {
         "settings_idle_title": "⚙ 환경설정 모드 (메인 정리 실행 안 함)",
         "settings_idle_detail": "설정을 저장하면 메인 정리 작업 없이 설정만 반영됩니다. 실행하려면 '지금 실행'을 누르세요.",
         "autostart_wait_title": "⏳ 저장된 설정으로 자동 정리를 곧 시작합니다...",
+        "autostart_countdown_title": "⏳ {sec}초 후 저장된 설정으로 자동 정리를 시작합니다...",
         "autostart_wait_detail": "상단 '⚙ 환경설정'을 클릭하면 메인 실행을 취소하고 설정만 저장할 수 있습니다.",
         "btn_run_now": "▶ 지금 정리 실행",
         "btn_pause": "⏸ 일시중지",
@@ -441,6 +465,7 @@ TRANSLATIONS = {
         "set_drive_label": "대상 드라이브 범위:",
         "set_drive_all": "모든 로컬 고정 드라이브 (C:, D: 등 전체)",
         "set_drive_sys": "시스템 드라이브만 ({drive} 전용)",
+        "set_startup_delay_label": "앱 실행 시 정리 시작 방식:",
         "set_autoclose_label": "완료 후 자동 종료 대기 시간(초):",
         "set_opt_sound": "완료 시 시스템 알림음 재생",
         "set_opt_updates": "GitHub Releases 새 버전 자동 확인",
@@ -473,6 +498,7 @@ TRANSLATIONS = {
         "settings_idle_title": "⚙ Settings Mode (Main Cleanup Paused)",
         "settings_idle_detail": "Save settings without running cleanup, or click 'Run Cleanup Now' when ready.",
         "autostart_wait_title": "⏳ Auto-starting cleanup with saved preferences...",
+        "autostart_countdown_title": "⏳ Auto-starting cleanup in {sec}s with saved preferences...",
         "autostart_wait_detail": "Click '⚙ Settings' above to cancel cleanup and configure settings only.",
         "btn_run_now": "▶ Run Cleanup Now",
         "btn_pause": "⏸ Pause",
@@ -575,6 +601,7 @@ TRANSLATIONS = {
         "set_drive_label": "Target Drive Scope:",
         "set_drive_all": "All Local Fixed Drives (C:, D:, etc.)",
         "set_drive_sys": "System Drive Only ({drive} only)",
+        "set_startup_delay_label": "Cleanup start delay on launch:",
         "set_autoclose_label": "Auto-close countdown after completion (sec):",
         "set_opt_sound": "Play completion sound notification",
         "set_opt_updates": "Check GitHub Releases for updates automatically",
@@ -607,6 +634,7 @@ TRANSLATIONS = {
         "settings_idle_title": "⚙ 環境設定モード (メイン処理は実行しません)",
         "settings_idle_detail": "クリーンアップを実行せずに設定のみ保存できます。実行する場合は「今すぐ実行」を押してください。",
         "autostart_wait_title": "⏳ 保存済みの設定で自動クリーンアップを開始します...",
+        "autostart_countdown_title": "⏳ {sec}秒後に保存済みの設定で自動クリーンアップを開始します...",
         "autostart_wait_detail": "上部の「⚙ 環境設定」をクリックすると処理を中止し設定のみ保存できます。",
         "btn_run_now": "▶ 今すぐ実行",
         "btn_pause": "⏸ 一時停止",
@@ -709,6 +737,7 @@ TRANSLATIONS = {
         "set_drive_label": "対象ドライブ範囲:",
         "set_drive_all": "すべてのローカル固定ドライブ (C:, D: 等)",
         "set_drive_sys": "システムドライブのみ ({drive} 専用)",
+        "set_startup_delay_label": "アプリ起動時の開始タイミング:",
         "set_autoclose_label": "完了後の自動終了待機時間(秒):",
         "set_opt_sound": "完了時にシステム通知音を再生",
         "set_opt_updates": "GitHub Releases 新バージョンを自動確認",
@@ -759,6 +788,18 @@ def get_weekday_label(code, lang=None):
     return lang_map.get(norm, WEEKDAY_LABELS["ko"].get(norm, norm))
 
 
+def get_startup_delay_label(delay_sec, lang=None):
+    """앱 실행 시 정리 시작 지연 옵션(0, 10, 30, 60초)의 다국어 표시 이름을 반환합니다."""
+    use_lang = lang or current_lang[0]
+    try:
+        norm = int(delay_sec)
+    except Exception:
+        norm = 0
+    if norm not in VALID_STARTUP_DELAYS:
+        norm = 0
+    lang_map = STARTUP_DELAY_LABELS.get(use_lang, STARTUP_DELAY_LABELS["ko"])
+    return lang_map.get(norm, STARTUP_DELAY_LABELS["ko"][0])
+
 
 def get_portable_safe_profile():
     """포터블 모드용 무흔적(Stateless) 안전 기본 작업 프리셋 반환"""
@@ -769,6 +810,7 @@ def get_portable_safe_profile():
         "enable_storage_sense_cache": True,
         "enable_windows_old_cleanup": True,
         "drive_scope": "all_fixed",
+        "startup_delay_sec": 0,
         "auto_close_sec": AUTO_CLOSE_SEC,
         "play_sound": True,
         "check_updates": True,
@@ -800,6 +842,13 @@ def normalize_profile_config(raw_cfg):
     scope = raw_cfg.get("drive_scope")
     if scope in ("all_fixed", "system_only"):
         base["drive_scope"] = scope
+
+    try:
+        sd = int(raw_cfg.get("startup_delay_sec", 0))
+        if sd in VALID_STARTUP_DELAYS:
+            base["startup_delay_sec"] = sd
+    except Exception:
+        pass
 
     try:
         ac = int(raw_cfg.get("auto_close_sec", AUTO_CLOSE_SEC))
@@ -2487,13 +2536,49 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             opt_checks.append((opt_cb, t_key))
 
         # --- Tab 2: Drives & Behavior ---
+        def _build_delay_maps():
+            d_map = {d: get_startup_delay_label(d) for d in VALID_STARTUP_DELAYS}
+            return d_map, {v: k for k, v in d_map.items()}
+
+        def _build_freq_maps():
+            f_map = {
+                "daily": tr("set_freq_daily"),
+                "weekly": tr("set_freq_weekly"),
+                "monthly": tr("set_freq_monthly"),
+            }
+            return f_map, {v: k for k, v in f_map.items()}
+
+        def _build_weekday_maps():
+            w_map = {wd: get_weekday_label(wd) for wd in VALID_WEEKDAYS}
+            return w_map, {v: k for k, v in w_map.items()}
+
+        sched_maps = {}
+        sched_maps["delay_map"], sched_maps["delay_rev"] = _build_delay_maps()
+        sched_maps["freq_map"], sched_maps["freq_rev"] = _build_freq_maps()
+        sched_maps["weekday_map"], sched_maps["weekday_rev"] = _build_weekday_maps()
+
         var_scope = tk.StringVar(value=cfg["drive_scope"])
         lbl_drive = tk.Label(tab2, text=tr("set_drive_label"), bg="#ffffff", fg="#0f172a", font=("Segoe UI", 9, "bold"))
         lbl_drive.pack(anchor="w", pady=(2, 4))
         rb_drive_all = tk.Radiobutton(tab2, text=tr("set_drive_all"), variable=var_scope, value="all_fixed", bg="#ffffff", font=("Segoe UI", 8))
         rb_drive_all.pack(anchor="w", padx=10, pady=2)
         rb_drive_sys = tk.Radiobutton(tab2, text=tr("set_drive_sys", drive=SYSTEM_DRIVE), variable=var_scope, value="system_only", bg="#ffffff", font=("Segoe UI", 8))
-        rb_drive_sys.pack(anchor="w", padx=10, pady=(2, 10))
+        rb_drive_sys.pack(anchor="w", padx=10, pady=(2, 8))
+
+        sd_row = tk.Frame(tab2, bg="#ffffff")
+        sd_row.pack(fill="x", pady=(4, 6))
+        lbl_startup_delay = tk.Label(sd_row, text=tr("set_startup_delay_label"), bg="#ffffff", font=("Segoe UI", 8, "bold"))
+        lbl_startup_delay.pack(side="left")
+        cur_delay_val = cfg.get("startup_delay_sec", 0)
+        var_startup_delay_lbl = tk.StringVar(value=sched_maps["delay_map"].get(cur_delay_val, sched_maps["delay_map"][0]))
+        startup_delay_combo = ttk.Combobox(
+            sd_row,
+            textvariable=var_startup_delay_lbl,
+            values=list(sched_maps["delay_map"].values()),
+            state="readonly",
+            width=20,
+        )
+        startup_delay_combo.pack(side="right")
 
         ac_row = tk.Frame(tab2, bg="#ffffff")
         ac_row.pack(fill="x", pady=(4, 10))
@@ -2514,22 +2599,6 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
         var_sched_en = tk.BooleanVar(value=sched["enabled"])
         cb_sched_en = tk.Checkbutton(tab3, text=tr("set_sched_enable"), variable=var_sched_en, bg="#ffffff", font=("Segoe UI", 9, "bold"))
         cb_sched_en.pack(anchor="w", pady=(2, 8))
-
-        def _build_freq_maps():
-            f_map = {
-                "daily": tr("set_freq_daily"),
-                "weekly": tr("set_freq_weekly"),
-                "monthly": tr("set_freq_monthly"),
-            }
-            return f_map, {v: k for k, v in f_map.items()}
-
-        def _build_weekday_maps():
-            w_map = {wd: get_weekday_label(wd) for wd in VALID_WEEKDAYS}
-            return w_map, {v: k for k, v in w_map.items()}
-
-        sched_maps = {}
-        sched_maps["freq_map"], sched_maps["freq_rev"] = _build_freq_maps()
-        sched_maps["weekday_map"], sched_maps["weekday_rev"] = _build_weekday_maps()
 
         var_freq_lbl = tk.StringVar(value=sched_maps["freq_map"].get(sched["frequency"], sched_maps["freq_map"]["weekly"]))
         f_row = tk.Frame(tab3, bg="#ffffff")
@@ -2588,6 +2657,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
                 "enable_storage_sense_cache": bool(var_ss.get()),
                 "enable_windows_old_cleanup": bool(var_winold.get()),
                 "drive_scope": var_scope.get(),
+                "startup_delay_sec": sched_maps["delay_rev"].get(var_startup_delay_lbl.get(), 0),
                 "auto_close_sec": ac_val,
                 "play_sound": bool(var_sound.get()),
                 "check_updates": bool(var_updates.get()),
@@ -2610,6 +2680,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             var_ss.set(dflt["enable_storage_sense_cache"])
             var_winold.set(dflt["enable_windows_old_cleanup"])
             var_scope.set(dflt["drive_scope"])
+            var_startup_delay_lbl.set(sched_maps["delay_map"][dflt["startup_delay_sec"]])
             var_autoclose.set(dflt["auto_close_sec"])
             var_sound.set(dflt["play_sound"])
             var_updates.set(dflt["check_updates"])
@@ -2654,6 +2725,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
 
         def _on_dlg_lang_change(event=None):
             _last_ui_interaction[0] = time.time()
+            cur_delay_code = sched_maps["delay_rev"].get(var_startup_delay_lbl.get(), 0)
             cur_freq_code = sched_maps["freq_rev"].get(var_freq_lbl.get(), "weekly")
             cur_weekday_code = sched_maps["weekday_rev"].get(var_weekday_lbl.get(), "SUN")
 
@@ -2682,6 +2754,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             lbl_drive.config(text=tr("set_drive_label"))
             rb_drive_all.config(text=tr("set_drive_all"))
             rb_drive_sys.config(text=tr("set_drive_sys", drive=SYSTEM_DRIVE))
+            lbl_startup_delay.config(text=tr("set_startup_delay_label"))
             lbl_autoclose.config(text=tr("set_autoclose_label"))
             cb_sound.config(text=tr("set_opt_sound"))
             cb_updates.config(text=tr("set_opt_updates"))
@@ -2692,8 +2765,11 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             lbl_monthday.config(text=tr("set_sched_monthday"))
             lbl_time.config(text=tr("set_sched_time"))
 
+            sched_maps["delay_map"], sched_maps["delay_rev"] = _build_delay_maps()
             sched_maps["freq_map"], sched_maps["freq_rev"] = _build_freq_maps()
             sched_maps["weekday_map"], sched_maps["weekday_rev"] = _build_weekday_maps()
+            startup_delay_combo.config(values=list(sched_maps["delay_map"].values()))
+            var_startup_delay_lbl.set(sched_maps["delay_map"].get(cur_delay_code, sched_maps["delay_map"][0]))
             freq_combo.config(values=list(sched_maps["freq_map"].values()))
             var_freq_lbl.set(sched_maps["freq_map"].get(cur_freq_code, sched_maps["freq_map"]["weekly"]))
             weekday_combo.config(values=list(sched_maps["weekday_map"].values()))
@@ -2864,9 +2940,30 @@ def main():
     if is_standalone_settings:
         root.withdraw()
 
+    initial_delay_sec = int(profile_holder[0].get("startup_delay_sec", 0)) if is_installed_mode else 0
+    if initial_delay_sec not in VALID_STARTUP_DELAYS:
+        initial_delay_sec = 0
+    autostart_state = {"active": False, "remaining": initial_delay_sec, "total": initial_delay_sec}
+    if (not is_standalone_settings) and is_installed_mode and initial_delay_sec > 0:
+        autostart_state["active"] = True
+
+    def _init_status_title():
+        if is_standalone_settings:
+            return tr("settings_idle_title")
+        if autostart_state["active"]:
+            return tr("autostart_countdown_title", sec=autostart_state["remaining"])
+        return tr("preparing")
+
+    def _init_status_detail():
+        if is_standalone_settings:
+            return tr("settings_idle_detail")
+        if autostart_state["active"]:
+            return tr("autostart_wait_detail")
+        return tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"]))
+
     status_label = tk.Label(
         container,
-        text=tr("settings_idle_title") if is_standalone_settings else (tr("autostart_wait_title") if is_installed_mode else tr("preparing")),
+        text=_init_status_title(),
         font=("Segoe UI", 10, "bold"),
         fg="#2563eb",
         bg=card_color,
@@ -2876,7 +2973,7 @@ def main():
 
     detail_label = tk.Label(
         container,
-        text=tr("settings_idle_detail") if is_standalone_settings else (tr("autostart_wait_detail") if is_installed_mode else tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"]))),
+        text=_init_status_detail(),
         font=("Segoe UI", 8),
         fg="#64748b",
         bg=card_color,
@@ -2913,18 +3010,23 @@ def main():
     )
     guard_btn_holder[0] = guard_btn
 
-    progress = ttk.Progressbar(container, length=460, mode="indeterminate")
+    progress = ttk.Progressbar(
+        container,
+        length=460,
+        mode="determinate" if (is_standalone_settings or autostart_state["active"]) else "indeterminate",
+    )
     progress.pack(pady=8)
-    if not is_standalone_settings:
+    if autostart_state["active"]:
+        progress.config(maximum=max(1, autostart_state["total"]), value=0)
+    elif not is_standalone_settings:
         progress.start(10)
 
     ctrl_frame = tk.Frame(container, bg=card_color)
     ctrl_frame.pack(pady=(2, 4))
 
-    def _sync_control_buttons(active_pipeline, paused=False):
+    def _sync_control_buttons(active_pipeline, paused=False, countdown_wait=False):
         try:
             if active_pipeline:
-                btn_run_now.pack_forget()
                 btn_pause.config(
                     state="normal",
                     text=tr("btn_resume") if paused else tr("btn_pause"),
@@ -2935,6 +3037,11 @@ def main():
                     text=tr("btn_stop"),
                     bg="#dc2626",
                 )
+                if countdown_wait:
+                    btn_run_now.config(text=tr("btn_run_now"))
+                    btn_run_now.pack(side="left")
+                else:
+                    btn_run_now.pack_forget()
             else:
                 btn_pause.config(
                     state="disabled",
@@ -2967,6 +3074,7 @@ def main():
 
     def _start_cleanup_worker():
         _last_ui_interaction[0] = time.time()
+        autostart_state["active"] = False
         if pending_autostart_id[0] is not None:
             try:
                 root.after_cancel(pending_autostart_id[0])
@@ -2991,11 +3099,11 @@ def main():
             guard_btn.pack_forget()
             status_label.config(text=tr("preparing"), fg="#2563eb")
             detail_label.config(text=tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"])))
-            progress.config(mode="indeterminate", value=0)
+            progress.config(mode="indeterminate", maximum=100, value=0)
             progress.start(10)
         except Exception:
             pass
-        _sync_control_buttons(True, paused=False)
+        _sync_control_buttons(True, paused=False, countdown_wait=False)
         worker = threading.Thread(
             target=perform_cleanup,
             args=(
@@ -3018,24 +3126,58 @@ def main():
         )
         worker.start()
 
+    def _tick_autostart_countdown():
+        pending_autostart_id[0] = None
+        if not autostart_state["active"] or stopped_by_user[0] or paused_in_settings_mode[0] or work_started[0]:
+            return
+        if cleanup_ctrl.is_paused():
+            return
+        autostart_state["remaining"] -= 1
+        rem = autostart_state["remaining"]
+        if rem <= 0:
+            autostart_state["active"] = False
+            _start_cleanup_worker()
+            return
+        try:
+            status_label.config(text=tr("autostart_countdown_title", sec=rem), fg="#2563eb")
+            detail_label.config(text=tr("autostart_wait_detail"))
+            progress.config(value=max(0, autostart_state["total"] - rem))
+        except Exception:
+            pass
+        pending_autostart_id[0] = root.after(1000, _tick_autostart_countdown)
+
     def _toggle_pause():
         _last_ui_interaction[0] = time.time()
         if stopped_by_user[0] or paused_in_settings_mode[0]:
             return
-        if pending_autostart_id[0] is not None:
-            try:
-                root.after_cancel(pending_autostart_id[0])
-            except Exception:
-                pass
-            pending_autostart_id[0] = None
-            cleanup_ctrl.request_pause()
-            try:
-                progress.stop()
-                status_label.config(text=tr("paused_title"), fg="#d97706")
-                detail_label.config(text=tr("paused_detail"))
-            except Exception:
-                pass
-            _sync_control_buttons(True, paused=True)
+        if autostart_state["active"] and not work_started[0]:
+            if not cleanup_ctrl.is_paused():
+                if pending_autostart_id[0] is not None:
+                    try:
+                        root.after_cancel(pending_autostart_id[0])
+                    except Exception:
+                        pass
+                    pending_autostart_id[0] = None
+                cleanup_ctrl.request_pause()
+                try:
+                    progress.stop()
+                    status_label.config(text=tr("paused_title"), fg="#d97706")
+                    detail_label.config(text=tr("paused_detail"))
+                except Exception:
+                    pass
+                _sync_control_buttons(True, paused=True, countdown_wait=True)
+            else:
+                cleanup_ctrl.request_resume()
+                try:
+                    status_label.config(
+                        text=tr("autostart_countdown_title", sec=autostart_state["remaining"]),
+                        fg="#2563eb",
+                    )
+                    detail_label.config(text=tr("autostart_wait_detail"))
+                except Exception:
+                    pass
+                _sync_control_buttons(True, paused=False, countdown_wait=True)
+                pending_autostart_id[0] = root.after(1000, _tick_autostart_countdown)
             return
 
         if cleanup_ctrl.is_paused() and not work_started[0]:
@@ -3075,6 +3217,7 @@ def main():
 
     def _stop_cleanup():
         _last_ui_interaction[0] = time.time()
+        autostart_state["active"] = False
         if pending_autostart_id[0] is not None:
             try:
                 root.after_cancel(pending_autostart_id[0])
@@ -3149,9 +3292,10 @@ def main():
     if is_standalone_settings:
         _sync_control_buttons(False)
     else:
-        _sync_control_buttons(True, paused=False)
+        _sync_control_buttons(True, paused=False, countdown_wait=autostart_state["active"])
 
     def _halt_cleanup_for_settings():
+        autostart_state["active"] = False
         if pending_autostart_id[0] is not None:
             try:
                 root.after_cancel(pending_autostart_id[0])
@@ -3292,7 +3436,7 @@ def main():
         if stopped_by_user[0] or paused_in_settings_mode[0]:
             _sync_control_buttons(False)
         else:
-            _sync_control_buttons(True, paused=cleanup_ctrl.is_paused())
+            _sync_control_buttons(True, paused=cleanup_ctrl.is_paused(), countdown_wait=autostart_state["active"])
         _render_prescan_banner()
         if safeguard_state["count"] > 0:
             guard_btn.config(text=tr("winold_guard_btn", count=safeguard_state["count"]))
@@ -3307,6 +3451,9 @@ def main():
             if paused_in_settings_mode[0]:
                 status_label.config(text=tr("settings_idle_title"))
                 detail_label.config(text=tr("settings_idle_detail"))
+            elif autostart_state["active"]:
+                status_label.config(text=tr("autostart_countdown_title", sec=autostart_state["remaining"]))
+                detail_label.config(text=tr("autostart_wait_detail"))
             elif is_installed_mode:
                 status_label.config(text=tr("autostart_wait_title"))
                 detail_label.config(text=tr("autostart_wait_detail"))
@@ -3354,10 +3501,10 @@ def main():
         # --settings 단독 실행: 메인 앱 창과 자동 정리 실행 없이 설정 창만 즉시 표시하여 저장 가능
         threading.Thread(target=_bg_prescan, daemon=True).start()
         root.after(80, lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=True, on_lang_sync_cb=_sync_main_lang_from_dlg))
-    elif is_installed_mode:
-        # 인스톨 모드 일반 실행: 사전 스캔 + 1.6초 대기 중 '⚙ 환경설정' 클릭 시 메인 정리를 취소하고 설정만 저장 가능
+    elif is_installed_mode and initial_delay_sec > 0:
+        # 인스톨 모드 지연 시작(10초 / 30초 / 1분): 사전 스캔 + 초 단위 카운트다운 후 정리 실행 (즉시 실행/일시중지/중지/환경설정 진입 지원)
         threading.Thread(target=_bg_prescan, daemon=True).start()
-        pending_autostart_id[0] = root.after(1600, _start_cleanup_worker)
+        pending_autostart_id[0] = root.after(1000, _tick_autostart_countdown)
     else:
         _start_cleanup_worker()
 

@@ -69,6 +69,12 @@ class TestSemVerAndLocale(unittest.TestCase):
                 else:
                     self.assertIn("day", lbl.lower())
 
+            delay_labels = [gui.get_startup_delay_label(d, lang=lang) for d in gui.VALID_STARTUP_DELAYS]
+            self.assertEqual(len(delay_labels), 4)
+            self.assertEqual(len(set(delay_labels)), 4)
+            for lbl in delay_labels:
+                self.assertTrue(isinstance(lbl, str) and len(lbl.strip()) > 0)
+
 
 
 class TestRuntimeModesAndConfig(unittest.TestCase):
@@ -120,6 +126,7 @@ class TestRuntimeModesAndConfig(unittest.TestCase):
                 "enable_dism_cleanup": False,
                 "enable_storage_sense_cache": True,
                 "drive_scope": "system_only",
+                "startup_delay_sec": 30,
                 "auto_close_sec": 999,
                 "schedule": {
                     "enabled": True,
@@ -135,14 +142,22 @@ class TestRuntimeModesAndConfig(unittest.TestCase):
             self.assertEqual(loaded["enabled_volume_items"], ["Temporary Files", "Recycle Bin"])
             self.assertFalse(loaded["enable_dism_cleanup"])
             self.assertEqual(loaded["drive_scope"], "system_only")
+            self.assertEqual(loaded["startup_delay_sec"], 30)
             self.assertEqual(loaded["auto_close_sec"], 30)
             self.assertEqual(loaded["schedule"]["weekday"], "SUN")
             self.assertEqual(loaded["schedule"]["monthday"], 28)
             self.assertEqual(loaded["schedule"]["time"], "04:30")
 
+            # Verify invalid startup_delay_sec falls back safely to 0 and valid 60 persists
+            self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": 999})["startup_delay_sec"], 0)
+            self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": "bad"})["startup_delay_sec"], 0)
+            for valid_delay in gui.VALID_STARTUP_DELAYS:
+                self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": valid_delay})["startup_delay_sec"], valid_delay)
+
     def test_portable_safe_profile_defaults(self):
         prof = gui.get_portable_safe_profile()
         self.assertEqual(prof["enabled_volume_items"], gui.CLEANUP_ITEMS)
+        self.assertEqual(prof["startup_delay_sec"], 0)
         self.assertTrue(prof["enable_recycle_bin"])
         self.assertTrue(prof["enable_dism_cleanup"])
         self.assertTrue(prof["enable_storage_sense_cache"])
