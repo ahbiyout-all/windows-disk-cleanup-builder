@@ -35,9 +35,9 @@
 | **Phase 25** | `v1.6.0` 마이너 정식 릴리스 승격 | ✅ 완료 | `v1.6.0` | 코드·PE 리소스(`1.6.0.0`)·Inno Setup·배치·스케줄러·CI/CD·웹 프리뷰·다국어 문서 전체 `v1.6.0` 일괄 동기화 |
 | **Phase 26** | Win11 DISM/Storage Sense & 멀티 드라이브 사전 스캔 | ✅ 완료 | `v1.7.0` | `Dism.exe /StartComponentCleanup`, Windows 11 `SilentCleanup`/배달 최적화 정리, `DRIVE_FIXED` 열거·휴지통(`SHQueryRecycleBinW`) 및 정리 전 예상 확보 용량(GB) 미리보기 |
 | **Phase 27** | `Windows.old` 감지 파일 목록 Safe-Guard UI | ✅ 완료 | `v1.7.0` | 개인 파일 안전 건너뛰기 유지 및 감지 파일 경로 샘플(최대 15건) 스크롤 모달(`show_safeguard_files_dialog`) + 카운트다운 보호 |
-| **Phase 28** | 포터블 안전 자동 vs 설치 환경설정 듀얼 모드 | ✅ 완료 | `v1.7.0` | Zero-Footprint 포터블 자동 실행 vs `installed.marker` 기반 즉시 실행 + 3탭 `⚙ 환경설정`(정리 항목·드라이브·동작·Windows 작업 스케줄러 통합 제어) |
+| **Phase 28** | 포터블 안전 자동 vs 설치 환경설정 듀얼 모드 | ✅ 완료 | `v1.7.0` | Zero-Footprint 포터블 자동 실행 vs `installed.marker` 기반 즉시/지연 실행(`즉시`·`10초`·`30초`·`1분`) + 한/영/일 완전 현지화 3탭 `⚙ 환경설정`(항목 15종·드라이브·동작·스케줄러 통합 제어) |
 | **Phase 29** | 다국어 스케줄러·제거 시 작업 삭제·CI 테스트 & SHA256 | ✅ 완료 | `v1.7.0` | 한/영/일 `register_scheduler.bat`(`Daily`/`Weekly`/`Monthly`/`/DELETE`), Inno `[UninstallRun]` `DelSchTask`, `tests/test_disk_cleanup.py` CI 게이트, `SHA256SUMS.txt` |
-| **Phase 30** | 셀프 업데이트 · 일시중지/중지 제어 · 심층 감사 | ✅ 완료 | `v1.7.0` | GitHub HTTPS + `SHA256SUMS.txt` 셀프 업데이트, `⏸ 일시중지`/`▶ 계속 진행`/`⏹ 중지` 제어, 자식 프로세스 트리 안전 중단 및 전체 소스/문서 `v1.7.0`(`1.7.0.0`) 동기화 검증 |
+| **Phase 30** | 셀프 업데이트 · 일시중지/중지 제어 · 시작 대기 팝업 · 심층 감사 | ✅ 완료 | `v1.7.0` | GitHub HTTPS + `SHA256SUMS.txt` 셀프 업데이트, `⏸ 일시중지`/`▶ 계속 진행`/`⏹ 중지` 제어, 시작 지연(`10·30·60초`) 취소/즉시실행 팝업, 워커/모달 레이스 수정 및 전체 소스/문서 `v1.7.0`(`1.7.0.0`) 동기화 검증 |
 
 ---
 

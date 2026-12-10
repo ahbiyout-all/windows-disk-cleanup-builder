@@ -27,7 +27,7 @@ build_exe.bat
 - **인스톨러 빌드 결과물**: `Release\WindowsDiskCleanup_Setup_v1.7.0.exe` (시스템에 Inno Setup 6 설치 시 자동 생성, 한/영/일 다국어 및 `installed.marker` 포함)
 - **무결성 체크섬**: `Release\SHA256SUMS.txt` (생성된 모든 아티팩트의 SHA-256 해시 자동 생성)
 - **적용 메타데이터**: `version_info.txt`에 명시된 버전(`1.7.0.0`), 제작자(`AhBiYout`), 저작권(`Copyright (c) 2026 AhBiYout. All rights reserved.`) 자동 임베드.
-- **자체 복구 및 엄격한 버전 일관성 검증**: `build_exe.py` 내부 `DEFAULT_GUI_SOURCE`가 `disk_cleanup_gui.py`와 100% 일치하며, `tests/test_disk_cleanup.py`가 빌드 소스 무결성 및 전체 파일(`version_info.txt`, `installer.iss`, `package.json`, 워크플로, 문서) 버전 동기화를 자동 검증합니다.
+- **자체 복구 및 엄격한 버전 일관성 검증**: `build_exe.py` 내부 `DEFAULT_GUI_SOURCE`가 `disk_cleanup_gui.py`와 100% 일치하며, `tests/test_disk_cleanup.py`가 빌드 소스 무결성, 한/영/일 다국어(정리 항목 15종·요일·시작 지연), `CleanupControl`, 셀프 업데이트 검증 및 전체 파일(`version_info.txt`, `installer.iss`, `package.json`, 워크플로, 문서) 버전 동기화를 자동 검증합니다.
 
 ### 2.2 Inno Setup 설치 프로그램 단독 패키징
 Inno Setup 컴파일러(`ISCC.exe`)를 통해 배포용 설치 파일을 단독으로 생성할 수 있습니다:
@@ -52,14 +52,13 @@ GitHub Actions 러너의 Node.js 20 지원 종료에 대응하여, `.github/work
                         ▼
        [Single Unified Job: build-and-release]
        (Runner: windows-latest)
-        ├─ 0. Automated Unit & Parity Tests (python -m unittest discover -s tests -v)
-        ├─ 1. PyInstaller --onefile → release_artifacts/DiskCleanupAuto_v1.7.0.exe
-        ├─ 2. Portable ZIP Bundle   → release_artifacts/WindowsDiskCleanup_Portable_v1.7.0.zip
-        ├─ 3. PyInstaller --onedir  → dist/DiskCleanupAuto/ (assets/app.ico 포함)
-        ├─ 4. ISCC installer.iss    → Output/WindowsDiskCleanup_Setup_v1.7.0.exe
-        ├─ 5. SHA-256 Checksums     → release_artifacts/SHA256SUMS.txt
-        ├─ 6. GitHub Actions Artifact 업로드 (windows-binaries-v1.7.0)
-        └─ 7. GitHub Releases 자동 발행 (Setup + Portable EXE + Portable ZIP + SHA256SUMS.txt)
+        ├─ 3.5. Automated Unit & Parity Tests (py_compile + unittest discover)
+        ├─ 4.   PyInstaller --onefile & --onedir 빌드
+        ├─ 5.   EXE 격리 이동(release_artifacts/) & Portable ZIP 생성
+        ├─ 6~7. Inno Setup 6 설치 & ISCC installer.iss → Output/Setup.exe
+        ├─ 8.   SHA-256 Checksums → release_artifacts/SHA256SUMS.txt
+        ├─ 9.   GitHub Actions Artifact 업로드 (windows-binaries-v1.7.0)
+        └─ 10~11. GitHub Releases 자동 발행 (Setup + Portable EXE/ZIP + SHA256SUMS.txt)
 ```
 
 > **주의 (패키징 충돌 방지)**: `installer.iss` 패키징 전에 `--onefile` 결과물(`dist/DiskCleanupAuto_v1.7.0.exe`)은 `release_artifacts/`로 즉시 이동시켜, `--onedir` 폴더(`dist/DiskCleanupAuto/*`)와 중복 패킹되지 않도록 격리합니다.

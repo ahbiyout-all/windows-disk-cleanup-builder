@@ -364,6 +364,14 @@ TRANSLATIONS = {
         "autostart_wait_title": "⏳ 저장된 설정으로 자동 정리를 곧 시작합니다...",
         "autostart_countdown_title": "⏳ {sec}초 후 저장된 설정으로 자동 정리를 시작합니다...",
         "autostart_wait_detail": "상단 '⚙ 환경설정'을 클릭하면 메인 실행을 취소하고 설정만 저장할 수 있습니다.",
+        "autostart_dlg_title": "⏳ 디스크 자동 정리 시작 대기",
+        "autostart_dlg_header": "잠시 후 저장된 설정으로 디스크 정리를 시작합니다",
+        "autostart_dlg_countdown": "{sec}초 후 자동으로 정리가 시작됩니다 (총 대기: {total}초)",
+        "autostart_dlg_paused": "⏸ 카운트다운이 일시중지되었습니다 ({sec}초 남음)",
+        "autostart_dlg_desc": "원하지 않으시면 아래 '자동 실행 취소' 버튼을 눌러 정리를 중단할 수 있습니다.",
+        "autostart_dlg_btn_cancel": "✖ 자동 실행 취소",
+        "autostart_dlg_btn_run": "▶ 지금 바로 시작",
+        "autostart_dlg_btn_settings": "⚙ 환경설정",
         "btn_run_now": "▶ 지금 정리 실행",
         "btn_pause": "⏸ 일시중지",
         "btn_resume": "▶ 계속 진행",
@@ -500,6 +508,14 @@ TRANSLATIONS = {
         "autostart_wait_title": "⏳ Auto-starting cleanup with saved preferences...",
         "autostart_countdown_title": "⏳ Auto-starting cleanup in {sec}s with saved preferences...",
         "autostart_wait_detail": "Click '⚙ Settings' above to cancel cleanup and configure settings only.",
+        "autostart_dlg_title": "⏳ Scheduled Cleanup Starting Soon",
+        "autostart_dlg_header": "Disk cleanup will start shortly with saved preferences",
+        "autostart_dlg_countdown": "Starting automatically in {sec}s (Wait time: {total}s)",
+        "autostart_dlg_paused": "⏸ Countdown paused ({sec}s remaining)",
+        "autostart_dlg_desc": "Click 'Cancel Cleanup' below if you wish to abort this run.",
+        "autostart_dlg_btn_cancel": "✖ Cancel Cleanup",
+        "autostart_dlg_btn_run": "▶ Start Now",
+        "autostart_dlg_btn_settings": "⚙ Settings",
         "btn_run_now": "▶ Run Cleanup Now",
         "btn_pause": "⏸ Pause",
         "btn_resume": "▶ Resume",
@@ -636,6 +652,14 @@ TRANSLATIONS = {
         "autostart_wait_title": "⏳ 保存済みの設定で自動クリーンアップを開始します...",
         "autostart_countdown_title": "⏳ {sec}秒後に保存済みの設定で自動クリーンアップを開始します...",
         "autostart_wait_detail": "上部の「⚙ 環境設定」をクリックすると処理を中止し設定のみ保存できます。",
+        "autostart_dlg_title": "⏳ 自動クリーンアップ開始待機",
+        "autostart_dlg_header": "間もなく保存済みの設定でクリーンアップを開始します",
+        "autostart_dlg_countdown": "{sec}秒後に自動的にクリーンアップを開始します (待機: {total}秒)",
+        "autostart_dlg_paused": "⏸ カウントダウンを一時停止しました (残り {sec}秒)",
+        "autostart_dlg_desc": "実行を取り消す場合は下の「自動実行をキャンセル」をクリックしてください。",
+        "autostart_dlg_btn_cancel": "✖ 自動実行をキャンセル",
+        "autostart_dlg_btn_run": "▶ 今すぐ開始",
+        "autostart_dlg_btn_settings": "⚙ 環境設定",
         "btn_run_now": "▶ 今すぐ実行",
         "btn_pause": "⏸ 一時停止",
         "btn_resume": "▶ 再開",
@@ -873,8 +897,9 @@ def normalize_profile_config(raw_cfg):
         except Exception:
             pass
         t_val = str(raw_sched.get("time", "03:00")).strip()
-        if len(t_val) == 5 and t_val[2] == ":" and t_val[:2].isdigit() and t_val[3:].isdigit():
-            hh, mm = int(t_val[:2]), int(t_val[3:])
+        t_parts = t_val.split(":")
+        if len(t_parts) == 2 and t_parts[0].isdigit() and t_parts[1].isdigit() and 1 <= len(t_parts[0]) <= 2 and len(t_parts[1]) == 2:
+            hh, mm = int(t_parts[0]), int(t_parts[1])
             if 0 <= hh <= 23 and 0 <= mm <= 59:
                 sched["time"] = f"{hh:02d}:{mm:02d}"
         base["schedule"] = sched
@@ -939,6 +964,19 @@ def resolve_launch_action(runtime_ctx):
     if isinstance(runtime_ctx, dict) and runtime_ctx.get("mode") == "installed":
         return "installed_autostart"
     return "portable_autostart"
+
+
+def should_show_autostart_popup(runtime_ctx, profile):
+    """설치 모드 자동 실행 시 대기시간 안내·취소 팝업 표시 여부와 대기 시간(초)을 반환합니다."""
+    if resolve_launch_action(runtime_ctx) != "installed_autostart":
+        return (False, 0)
+    try:
+        delay_sec = int((profile or {}).get("startup_delay_sec", 0))
+    except Exception:
+        delay_sec = 0
+    if delay_sec not in VALID_STARTUP_DELAYS or delay_sec <= 0:
+        return (False, 0)
+    return (True, delay_sec)
 
 
 def get_installed_config_path():
@@ -1640,11 +1678,17 @@ _exit_started = [False]
 _update_dialog_open = [False]
 _settings_dialog_open = [False]
 _safeguard_dialog_open = [False]
+_autostart_dialog_open = [False]
 _last_ui_interaction = [0.0]
 
 
 def _any_modal_open():
-    return _update_dialog_open[0] or _settings_dialog_open[0] or _safeguard_dialog_open[0]
+    return (
+        _update_dialog_open[0]
+        or _settings_dialog_open[0]
+        or _safeguard_dialog_open[0]
+        or _autostart_dialog_open[0]
+    )
 
 
 def force_cleanup_and_exit(root):
@@ -2077,11 +2121,19 @@ def perform_cleanup(
     _init_win32_types()
     start_total_time = time.time()
 
+    if work_started_flag is not None:
+        work_started_flag[0] = True
+
+    if _wait_paused_or_stopped():
+        return
+
     # 사전 멀티 드라이브 용량 추정 & 초기 여유 공간 기록
     pre_scan = estimate_reclaimable_space(target_drives, prof)
+    if _wait_paused_or_stopped():
+        return
     initial_free_map = pre_scan.get("free_map") or get_drives_free_map(target_drives)
     initial_total_free_gb = round(sum(initial_free_map.values()), 2) if initial_free_map else None
-    if pre_scan_cb:
+    if pre_scan_cb and not _stale():
         try:
             root.after(0, lambda ps=pre_scan: pre_scan_cb(ps))
         except Exception:
@@ -2089,11 +2141,6 @@ def perform_cleanup(
 
     is_closing = [False]
     try:
-        if work_started_flag is not None:
-            work_started_flag[0] = True
-
-        if _wait_paused_or_stopped():
-            return
 
         # [1단계] 관리자 권한 및 실행 환경 확인
         time.sleep(0.2)
@@ -2330,6 +2377,9 @@ def perform_cleanup(
             s_t, d_t = _format_step5_texts(local_step5)
             update_ui(s_t, d_t)
             time.sleep(1)
+
+        if auto_close_wait == 0 and not _any_modal_open() and not is_closing[0] and not _stale() and not (control is not None and control.is_paused()):
+            time.sleep(0.25)
 
         if _any_modal_open() and not is_closing[0] and not _stale() and not _exit_started[0]:
             local_step5["waiting_dialog"] = True
@@ -2692,8 +2742,17 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
 
         def _do_save(run_now=False):
             new_cfg = _collect_form()
+            var_autoclose.set(new_cfg["auto_close_sec"])
+            var_monthday.set(new_cfg["schedule"]["monthday"])
+            var_time.set(new_cfg["schedule"]["time"])
             save_installed_config(new_cfg)
             ok_sched, err_sched = sync_windows_scheduler(new_cfg["schedule"])
+            if run_now:
+                run_now_requested[0] = True
+                close_dlg()
+                if on_saved_cb:
+                    on_saved_cb(new_cfg, run_now=True)
+                return
             now_reg = query_windows_scheduler_status()
             sched_status_state["registered"] = now_reg
             sched_status_lbl.config(
@@ -2709,10 +2768,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
                 last_feedback_state["err"] = err_sched[:60]
                 feedback_lbl.config(text=tr("set_sched_err", err=last_feedback_state["err"]), fg="#d97706")
             if on_saved_cb:
-                on_saved_cb(new_cfg, run_now=run_now)
-            if run_now:
-                run_now_requested[0] = True
-                close_dlg()
+                on_saved_cb(new_cfg, run_now=False)
 
         btn_reset = tk.Button(btn_row, text=tr("set_btn_reset"), font=("Segoe UI", 8), bg="#e2e8f0", fg="#334155", relief="flat", padx=10, pady=5, command=_do_reset, cursor="hand2")
         btn_reset.pack(side="left")
@@ -2940,12 +2996,9 @@ def main():
     if is_standalone_settings:
         root.withdraw()
 
-    initial_delay_sec = int(profile_holder[0].get("startup_delay_sec", 0)) if is_installed_mode else 0
-    if initial_delay_sec not in VALID_STARTUP_DELAYS:
-        initial_delay_sec = 0
-    autostart_state = {"active": False, "remaining": initial_delay_sec, "total": initial_delay_sec}
-    if (not is_standalone_settings) and is_installed_mode and initial_delay_sec > 0:
-        autostart_state["active"] = True
+    show_wait_popup, initial_delay_sec = should_show_autostart_popup(runtime_ctx, profile_holder[0])
+    autostart_state = {"active": show_wait_popup, "remaining": initial_delay_sec, "total": initial_delay_sec}
+    autostart_dlg_state = {"win": None, "sync_fn": None}
 
     def _init_status_title():
         if is_standalone_settings:
@@ -3068,13 +3121,34 @@ def main():
             text=tr("prescan_summary", drives=drvs, est=rep.get("total_gb", 0.0), free=rep.get("total_free_gb", 0.0))
         )
 
+    def _close_autostart_popup():
+        _autostart_dialog_open[0] = False
+        dlg = autostart_dlg_state.get("win")
+        autostart_dlg_state["win"] = None
+        autostart_dlg_state["sync_fn"] = None
+        if dlg is not None:
+            try:
+                dlg.destroy()
+            except Exception:
+                pass
+
+    def _sync_autostart_popup():
+        sync_fn = autostart_dlg_state.get("sync_fn")
+        if sync_fn is not None:
+            try:
+                sync_fn()
+            except Exception:
+                pass
+
     def _on_prescan_ready(rep):
         prescan_data["report"] = rep
         _render_prescan_banner()
+        _sync_autostart_popup()
 
     def _start_cleanup_worker():
         _last_ui_interaction[0] = time.time()
         autostart_state["active"] = False
+        _close_autostart_popup()
         if pending_autostart_id[0] is not None:
             try:
                 root.after_cancel(pending_autostart_id[0])
@@ -3084,6 +3158,7 @@ def main():
         cleanup_ctrl.reset()
         stopped_by_user[0] = False
         paused_in_settings_mode[0] = False
+        work_started[0] = True
         run_generation[0] += 1
         my_gen = run_generation[0]
         step5_info["done"] = False
@@ -3144,6 +3219,7 @@ def main():
             progress.config(value=max(0, autostart_state["total"] - rem))
         except Exception:
             pass
+        _sync_autostart_popup()
         pending_autostart_id[0] = root.after(1000, _tick_autostart_countdown)
 
     def _toggle_pause():
@@ -3160,12 +3236,12 @@ def main():
                     pending_autostart_id[0] = None
                 cleanup_ctrl.request_pause()
                 try:
-                    progress.stop()
                     status_label.config(text=tr("paused_title"), fg="#d97706")
                     detail_label.config(text=tr("paused_detail"))
                 except Exception:
                     pass
                 _sync_control_buttons(True, paused=True, countdown_wait=True)
+                _sync_autostart_popup()
             else:
                 cleanup_ctrl.request_resume()
                 try:
@@ -3177,11 +3253,8 @@ def main():
                 except Exception:
                     pass
                 _sync_control_buttons(True, paused=False, countdown_wait=True)
+                _sync_autostart_popup()
                 pending_autostart_id[0] = root.after(1000, _tick_autostart_countdown)
-            return
-
-        if cleanup_ctrl.is_paused() and not work_started[0]:
-            _start_cleanup_worker()
             return
 
         now_paused = cleanup_ctrl.toggle_pause()
@@ -3218,6 +3291,7 @@ def main():
     def _stop_cleanup():
         _last_ui_interaction[0] = time.time()
         autostart_state["active"] = False
+        _close_autostart_popup()
         if pending_autostart_id[0] is not None:
             try:
                 root.after_cancel(pending_autostart_id[0])
@@ -3296,6 +3370,7 @@ def main():
 
     def _halt_cleanup_for_settings():
         autostart_state["active"] = False
+        _close_autostart_popup()
         if pending_autostart_id[0] is not None:
             try:
                 root.after_cancel(pending_autostart_id[0])
@@ -3454,9 +3529,6 @@ def main():
             elif autostart_state["active"]:
                 status_label.config(text=tr("autostart_countdown_title", sec=autostart_state["remaining"]))
                 detail_label.config(text=tr("autostart_wait_detail"))
-            elif is_installed_mode:
-                status_label.config(text=tr("autostart_wait_title"))
-                detail_label.config(text=tr("autostart_wait_detail"))
             else:
                 status_label.config(text=tr("preparing"))
                 detail_label.config(text=tr("init_detail", flag=FLAG_NAME, count=len(profile_holder[0]["enabled_volume_items"])))
@@ -3478,6 +3550,7 @@ def main():
         btn_blog.config(text=tr("blog"))
         btn_github.config(text=tr("github"))
         affiliation_label.config(text=tr("affiliation"))
+        _sync_autostart_popup()
 
     lang_combo.bind("<<ComboboxSelected>>", on_lang_change)
     lang_combo.bind("<Button-1>", lambda e: _last_ui_interaction.__setitem__(0, time.time()))
@@ -3497,13 +3570,222 @@ def main():
         lang_var.set(LANG_LABELS.get(current_lang[0], LANG_LABELS["ko"]))
         on_lang_change()
 
+    def _open_autostart_popup():
+        if (
+            _exit_started[0]
+            or not autostart_state["active"]
+            or stopped_by_user[0]
+            or paused_in_settings_mode[0]
+            or work_started[0]
+            or autostart_dlg_state["win"] is not None
+        ):
+            return
+        try:
+            _autostart_dialog_open[0] = True
+            dlg = tk.Toplevel(root)
+            autostart_dlg_state["win"] = dlg
+            dlg.title(tr("autostart_dlg_title"))
+            dlg.resizable(False, False)
+            dlg.configure(bg="#f8fafc")
+            dlg.attributes("-topmost", True)
+            dlg.transient(root)
+            for ic in icon_candidates:
+                if os.path.exists(ic):
+                    try:
+                        dlg.iconbitmap(ic)
+                        break
+                    except Exception:
+                        pass
+
+            def _cancel_from_popup():
+                _stop_cleanup()
+
+            def _run_from_popup():
+                _start_cleanup_worker()
+
+            def _settings_from_popup():
+                if is_installed_mode:
+                    _open_settings_from_main()
+                else:
+                    _close_autostart_popup()
+
+            def _on_popup_destroy(event):
+                if event.widget is dlg:
+                    _autostart_dialog_open[0] = False
+                    autostart_dlg_state["win"] = None
+                    autostart_dlg_state["sync_fn"] = None
+
+            dlg.protocol("WM_DELETE_WINDOW", _cancel_from_popup)
+            dlg.bind("<Escape>", lambda e: _cancel_from_popup())
+            dlg.bind("<Destroy>", _on_popup_destroy)
+
+            hdr = tk.Frame(dlg, bg="#1e3a8a", padx=16, pady=12)
+            hdr.pack(fill="x")
+            hdr_lbl = tk.Label(
+                hdr,
+                text=tr("autostart_dlg_header"),
+                font=("Segoe UI", 10, "bold"),
+                fg="#ffffff",
+                bg="#1e3a8a",
+                justify="left",
+            )
+            hdr_lbl.pack(anchor="w")
+
+            body = tk.Frame(dlg, bg="#f8fafc", padx=16, pady=12)
+            body.pack(fill="both", expand=True)
+
+            btn_row = tk.Frame(body, bg="#f8fafc")
+            btn_row.pack(fill="x", side="bottom", pady=(10, 0))
+
+            dlg_count_lbl = tk.Label(
+                body,
+                text="",
+                font=("Segoe UI", 10, "bold"),
+                fg="#1d4ed8",
+                bg="#f8fafc",
+                justify="left",
+                wraplength=480,
+            )
+            dlg_count_lbl.pack(anchor="w", pady=(0, 6))
+
+            dlg_prog = ttk.Progressbar(
+                body,
+                mode="determinate",
+                maximum=max(1, autostart_state["total"]),
+                value=max(0, autostart_state["total"] - autostart_state["remaining"]),
+            )
+            dlg_prog.pack(fill="x", pady=(0, 8))
+
+            dlg_prescan_lbl = tk.Label(
+                body,
+                text="",
+                font=("Segoe UI", 8),
+                fg="#334155",
+                bg="#e2e8f0",
+                padx=8,
+                pady=4,
+                justify="left",
+                wraplength=475,
+            )
+            dlg_prescan_lbl.pack(fill="x", pady=(0, 8))
+
+            dlg_desc_lbl = tk.Label(
+                body,
+                text=tr("autostart_dlg_desc"),
+                font=("Segoe UI", 8),
+                fg="#475569",
+                bg="#f8fafc",
+                justify="left",
+                wraplength=480,
+            )
+            dlg_desc_lbl.pack(anchor="w")
+
+            btn_dlg_settings = None
+            if is_installed_mode:
+                btn_dlg_settings = tk.Button(
+                    btn_row,
+                    text=tr("autostart_dlg_btn_settings"),
+                    font=("Segoe UI", 8, "bold"),
+                    bg="#e0e7ff",
+                    fg="#3730a3",
+                    relief="flat",
+                    padx=10,
+                    pady=5,
+                    cursor="hand2",
+                    command=_settings_from_popup,
+                )
+                btn_dlg_settings.pack(side="left")
+
+            btn_dlg_cancel = tk.Button(
+                btn_row,
+                text=tr("autostart_dlg_btn_cancel"),
+                font=("Segoe UI", 8, "bold"),
+                bg="#dc2626",
+                fg="white",
+                relief="flat",
+                padx=10,
+                pady=5,
+                cursor="hand2",
+                command=_cancel_from_popup,
+            )
+            btn_dlg_cancel.pack(side="right", padx=(6, 0))
+
+            btn_dlg_run = tk.Button(
+                btn_row,
+                text=tr("autostart_dlg_btn_run"),
+                font=("Segoe UI", 8, "bold"),
+                bg="#2563eb",
+                fg="white",
+                relief="flat",
+                padx=10,
+                pady=5,
+                cursor="hand2",
+                command=_run_from_popup,
+            )
+            btn_dlg_run.pack(side="right", padx=(6, 0))
+
+            btn_dlg_pause = tk.Button(
+                btn_row,
+                text=tr("btn_pause"),
+                font=("Segoe UI", 8, "bold"),
+                bg="#d97706",
+                fg="white",
+                relief="flat",
+                padx=10,
+                pady=5,
+                cursor="hand2",
+                command=_toggle_pause,
+            )
+            btn_dlg_pause.pack(side="right")
+
+            def _sync_popup_ui():
+                if not dlg.winfo_exists():
+                    return
+                dlg.title(tr("autostart_dlg_title"))
+                hdr_lbl.config(text=tr("autostart_dlg_header"))
+                rem_sec = max(0, int(autostart_state["remaining"]))
+                tot_sec = max(1, int(autostart_state["total"]))
+                is_p = cleanup_ctrl.is_paused()
+                if is_p:
+                    dlg_count_lbl.config(text=tr("autostart_dlg_paused", sec=rem_sec), fg="#d97706")
+                    btn_dlg_pause.config(text=tr("btn_resume"), bg="#059669")
+                else:
+                    dlg_count_lbl.config(
+                        text=tr("autostart_dlg_countdown", sec=rem_sec, total=tot_sec),
+                        fg="#1d4ed8",
+                    )
+                    btn_dlg_pause.config(text=tr("btn_pause"), bg="#d97706")
+                dlg_prog.config(maximum=tot_sec, value=max(0, tot_sec - rem_sec))
+                rep = prescan_data.get("report")
+                if rep is None:
+                    dlg_prescan_lbl.config(text=tr("prescan_loading"))
+                else:
+                    drvs = ", ".join(d.rstrip("\\") for d in rep.get("free_map", {}).keys()) or SYSTEM_DRIVE
+                    dlg_prescan_lbl.config(
+                        text=tr("prescan_summary", drives=drvs, est=rep.get("total_gb", 0.0), free=rep.get("total_free_gb", 0.0))
+                    )
+                dlg_desc_lbl.config(text=tr("autostart_dlg_desc"))
+                btn_dlg_cancel.config(text=tr("autostart_dlg_btn_cancel"))
+                btn_dlg_run.config(text=tr("autostart_dlg_btn_run"))
+                if btn_dlg_settings is not None:
+                    btn_dlg_settings.config(text=tr("autostart_dlg_btn_settings"))
+
+            autostart_dlg_state["sync_fn"] = _sync_popup_ui
+            _sync_popup_ui()
+            _clamp_modal_geometry(root, dlg, 520, 270)
+        except Exception:
+            _autostart_dialog_open[0] = False
+            autostart_dlg_state["win"] = None
+            autostart_dlg_state["sync_fn"] = None
+
     if is_standalone_settings:
         # --settings 단독 실행: 메인 앱 창과 자동 정리 실행 없이 설정 창만 즉시 표시하여 저장 가능
         threading.Thread(target=_bg_prescan, daemon=True).start()
         root.after(80, lambda: show_settings_dialog(root, profile_holder[0], on_saved_cb=_on_settings_saved, standalone=True, on_lang_sync_cb=_sync_main_lang_from_dlg))
-    elif is_installed_mode and initial_delay_sec > 0:
-        # 인스톨 모드 지연 시작(10초 / 30초 / 1분): 사전 스캔 + 초 단위 카운트다운 후 정리 실행 (즉시 실행/일시중지/중지/환경설정 진입 지원)
+    elif show_wait_popup:
+        # 인스톨 모드 지연 시작(10초 / 30초 / 1분): 사전 스캔 + 취소 가능 대기시간 안내 팝업 표시 후 정리 실행
         threading.Thread(target=_bg_prescan, daemon=True).start()
+        root.after(80, _open_autostart_popup)
         pending_autostart_id[0] = root.after(1000, _tick_autostart_countdown)
     else:
         _start_cleanup_worker()
@@ -3841,6 +4123,13 @@ def show_update_dialog(root, latest_version, release_url, release_notes="", upda
                 progress_var.set(0.0)
                 progress_lbl.config(text=tr("upd_prog_dl", pct=0, done_mb=0.0, total_mb=size_mb), fg="#0369a1")
 
+                def _safe_dlg_after(fn):
+                    try:
+                        if dialog.winfo_exists():
+                            dialog.after(0, fn)
+                    except Exception:
+                        pass
+
                 def _dl_worker():
                     staging_dir = tempfile.mkdtemp(prefix="DiskCleanupAuto_Upd_")
                     dl_path = os.path.join(staging_dir, asset_info["asset_name"])
@@ -3869,12 +4158,11 @@ def show_update_dialog(root, latest_version, release_url, release_notes="", upda
                                         pct = 50
                                         t_mb = max(0.1, downloaded / (1024 * 1024))
                                     d_mb = downloaded / (1024 * 1024)
-                                    dialog.after(
-                                        0,
+                                    _safe_dlg_after(
                                         lambda p=pct, dm=d_mb, tm=t_mb: (
                                             progress_var.set(p),
                                             progress_lbl.config(text=tr("upd_prog_dl", pct=p, done_mb=dm, total_mb=tm)),
-                                        ) if not cancel_event.is_set() and dialog.winfo_exists() else None,
+                                        ) if not cancel_event.is_set() and dialog.winfo_exists() else None
                                     )
 
                         if cancel_event.is_set():
@@ -3882,7 +4170,7 @@ def show_update_dialog(root, latest_version, release_url, release_notes="", upda
 
                         sha_url = asset_info.get("sha256sums_url")
                         if sha_url and is_trusted_github_asset_url(sha_url):
-                            dialog.after(0, lambda: progress_lbl.config(text=tr("upd_prog_sha")) if dialog.winfo_exists() else None)
+                            _safe_dlg_after(lambda: progress_lbl.config(text=tr("upd_prog_sha")) if dialog.winfo_exists() else None)
                             sreq = urllib.request.Request(sha_url, headers={"User-Agent": f"DiskCleanupAuto-{CURRENT_VERSION}"})
                             with urllib.request.urlopen(sreq, timeout=10) as sresp:
                                 if not is_trusted_github_asset_url(sresp.geturl()):
@@ -3892,12 +4180,11 @@ def show_update_dialog(root, latest_version, release_url, release_notes="", upda
                             if expected_hash and not verify_downloaded_sha256(dl_path, expected_hash):
                                 raise ValueError(tr("upd_err_sha_mismatch"))
 
-                        dialog.after(
-                            0,
+                        _safe_dlg_after(
                             lambda: (
                                 progress_var.set(100),
                                 progress_lbl.config(text=tr("upd_prog_apply"), fg="#059669"),
-                            ) if dialog.winfo_exists() else None,
+                            ) if dialog.winfo_exists() else None
                         )
 
                         if asset_info["kind"] == "installer":
@@ -3905,31 +4192,32 @@ def show_update_dialog(root, latest_version, release_url, release_notes="", upda
                         else:
                             launch_portable_self_updater(dl_path, sys.executable, staging_dir)
 
-                        root.after(300, lambda: force_cleanup_and_exit(root))
+                        try:
+                            root.after(300, lambda: force_cleanup_and_exit(root))
+                        except Exception:
+                            force_cleanup_and_exit(root)
                     except InterruptedError as ce:
                         shutil.rmtree(staging_dir, ignore_errors=True)
                         is_downloading[0] = False
-                        dialog.after(
-                            0,
+                        _safe_dlg_after(
                             lambda msg=str(ce): (
                                 btn_self.config(text=tr("upd_btn_dl"), bg="#0284c7", state="normal"),
                                 btn_web.config(state="normal"),
                                 btn_close.config(state="normal"),
                                 progress_var.set(0),
                                 progress_lbl.config(text=msg, fg="#64748b"),
-                            ) if dialog.winfo_exists() else None,
+                            ) if dialog.winfo_exists() else None
                         )
                     except Exception as ex:
                         shutil.rmtree(staging_dir, ignore_errors=True)
                         is_downloading[0] = False
-                        dialog.after(
-                            0,
+                        _safe_dlg_after(
                             lambda err_s=str(ex): (
                                 btn_self.config(text=tr("upd_btn_dl"), bg="#0284c7", state="normal"),
                                 btn_web.config(state="normal"),
                                 btn_close.config(state="normal"),
                                 progress_lbl.config(text=tr("upd_err_msg", err=err_s), fg="#dc2626"),
-                            ) if dialog.winfo_exists() else None,
+                            ) if dialog.winfo_exists() else None
                         )
 
                 threading.Thread(target=_dl_worker, daemon=True).start()

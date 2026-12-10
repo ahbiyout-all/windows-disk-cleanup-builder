@@ -17,7 +17,7 @@ Win32 カーネル同期 `cleanmgr.exe`（`VolumeCaches` `StateFlags0064`）、*
 ## ✨ 主な機能 (`v1.7.0`)
 - **🔀 ポータブル安全自動モード vs インストール版設定モードのデュアル動作**:
   - **ポータブルモード**: 設定ファイルを書き込まない Zero-Footprint 構成で、安全性が確認された基本プリセット（VolumeCaches・全ドライブごみ箱・DISM コンポーネント整理・ストレージセンサー・`Windows.old` Safe-Guard スキップ）を自動実行します。
-  - **インストール版モード**: `installed.marker` を自動検出し、保存済み `%ProgramData%\DiskCleanupAuto\config.json` の設定で即座に自動実行しながら、ヘッダーの `⚙ 環境設定` ボタンおよびスタートメニューの `--settings` ショートカットから**整理項目オン/オフ・対象ドライブ・動作オプション・Windows タスクスケジューラ（毎日/毎週/毎月）**を一元管理できます。
+  - **インストール版モード**: `installed.marker` を自動検出し、保存済み `%ProgramData%\DiskCleanupAuto\config.json` の設定で即時または指定遅延時間（`即時`・`10秒`・`30秒`・`1分`）後に自動実行しながら、韓/英/日完全ローカライズ済みの 3タブ `⚙ 環境設定`（単体 `--settings` 言語切替対応）から**整理項目 15種・対象ドライブ・開始タイミング・Windows タスクスケジューラ（毎日/毎週/毎月）**を一元管理できます。
 - **🧼 Windows 11 ストレージセンサー ＆ DISM `/StartComponentCleanup` 強化**:
   - System32 `Dism.exe /Online /Cleanup-Image /StartComponentCleanup /Quiet` による WinSxS コンポーネント整理に加え、Windows 11 ストレージセンサー（`SilentCleanup`）や配信の最適化・一時キャッシュを整理します。
 - **💽 マルチドライブ対応 ＆ クリーンアップ前・見込み容量プレビュー**:

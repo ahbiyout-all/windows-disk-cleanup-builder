@@ -14,11 +14,11 @@
 ## 📂 문서목록 (Documentation Index)
 
 1. **[설치, 배포 및 무인 설치 가이드 (Installation Guide)](./INSTALL.md)**
-   - Inno Setup 5단계 설치 순서(종료→제거→한/영 라이선스→설치/제어판 등록→바탕화면 체크/실행), `--settings` 단독 환경설정, 방화벽 및 예약 작업 자동 삭제
+   - Inno Setup 5단계 설치 순서(종료→제거→한/영 라이선스→설치/제어판 등록→바탕화면 체크/실행), `--settings` 단독 한/영/일 환경설정, 시작 지연(`즉시/10초/30초/1분`), 방화벽 및 예약 작업 자동 삭제
 2. **[빌드, 패키징 및 CI/CD 가이드 (Build & Packaging Guide)](./BUILD.md)**
    - 로컬 배치/파이썬 순차 빌드, PyInstaller + Inno Setup 패키징, 단위·버전 일관성 `unittest` 게이트 및 `SHA256SUMS.txt` 릴리스 규격
 3. **[패치 노트 및 변경 이력 (Patch Notes & Changelog)](./PATCH_NOTES.md)**
-   - `v1.0.0` ~ `v1.7.0` 기능 추가, 일시중지/중지 실행 제어, 사용자 확인 후 셀프 업데이트 및 심층 감사 수정 기록
+   - `v1.0.0` ~ `v1.7.0` 기능 추가, 시작 지연·설정 다국어·일시중지/중지 제어, 확인 후 셀프 업데이트 및 심층 감사 수정 기록
 4. **[보안 및 개인정보 보호 정책 (Security & Privacy Policy)](./SECURITY.md)**
    - 커밋 작성자 고정, System32 격리, `SHA256SUMS.txt` 검증 셀프 업데이트, `Windows.old` 개인 데이터 보존 안전 가드레일
 5. **[개발 로드맵 및 구현 현황 (Roadmap & Status)](./ROADMAP.md)**

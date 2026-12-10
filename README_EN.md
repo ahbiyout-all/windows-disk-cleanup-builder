@@ -17,7 +17,7 @@ It combines Win32 kernel-synchronized `cleanmgr.exe` (`VolumeCaches` `StateFlags
 ## ✨ Key Features (`v1.7.0`)
 - **🔀 Dual Runtime Mode (Portable Safe Auto vs. Installed Configurable Mode)**:
   - **Portable Mode**: Runs Zero-Footprint without writing config files, automatically executing a validated safe preset (`VolumeCaches`, multi-drive Recycle Bin, DISM component cleanup, Storage Sense, and `Windows.old` Safe-Guard skip).
-  - **Installed Mode**: Automatically detects `installed.marker`, immediately executes using saved preferences (`%ProgramData%\DiskCleanupAuto\config.json`), and exposes an in-app `⚙ Settings` dialog plus Start Menu `--settings` shortcut to manage **cleanup toggles, drive scope, behavior options, and Task Scheduler cadence (`Daily`/`Weekly`/`Monthly`)**.
+  - **Installed Mode**: Automatically detects `installed.marker`, runs immediately or after a configurable **launch delay** (`Immediate`, `10s`, `30s`, `1m`) using `%ProgramData%\DiskCleanupAuto\config.json`, and exposes a fully KO/EN/JA-localized 3-tab `⚙ Settings` dialog (with standalone `--settings` language switching) to manage **15 VolumeCaches items, drive scope, startup/auto-close behavior, and Task Scheduler cadence (`Daily`/`Weekly`/`Monthly`)**.
 - **🧼 Windows 11 Storage Sense & DISM `/StartComponentCleanup`**:
   - Invokes System32 `Dism.exe /Online /Cleanup-Image /StartComponentCleanup /Quiet` to shrink the WinSxS component store alongside Windows 11 Storage Sense (`SilentCleanup`) and Delivery Optimization/Temp cache cleanup.
 - **💽 Multi-Drive Support & Pre-Cleanup Reclaimable Space Preview**:

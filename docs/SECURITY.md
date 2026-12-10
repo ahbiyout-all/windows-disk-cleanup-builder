@@ -1,6 +1,6 @@
 # 🛡️ 보안 및 개인정보 보호 정책 (Security & Privacy Policy)
 
-본 문서는 **Windows Disk Cleanup Automation Builder** 프로젝트의 보안 설계, 민감 정보 보호 규정, 권한 모델 및 깃허브 배포 시의 정보 유출 방어책을 규정합니다.
+본 문서는 **Windows Disk Cleanup Automation Builder (`v1.7.0`)** 프로젝트의 보안 설계, 민감 정보 보호 규정, 권한 모델 및 깃허브 배포 시의 정보 유출 방어책을 규정합니다.
 
 ---
 

@@ -9,7 +9,7 @@ Welcome to the official English documentation for **Windows Disk Cleanup Automat
 ## 🌐 Multilingual & Dual-Mode Architecture (`v1.7.0`)
 
 Building on **v1.5.0–v1.6.0** localization, **v1.7.0** introduces **Dual Runtime Modes**, **Windows 11 Storage Sense + DISM**, **Multi-Drive Pre-Scan**, and **Interactive `Windows.old` Detected File Preview**:
-- **Desktop GUI (`disk_cleanup_gui.py`)**: Detects the Windows OS UI language via `GetUserDefaultUILanguage()`, runs Zero-Footprint safe auto cleanup in **Portable Mode**, and immediately executes saved `%ProgramData%\DiskCleanupAuto\config.json` preferences with an integrated 3-tab `⚙ Settings` & Task Scheduler manager in **Installed Mode**.
+- **Desktop GUI (`disk_cleanup_gui.py`)**: Detects the Windows OS UI language via `GetUserDefaultUILanguage()`, runs Zero-Footprint safe auto cleanup in **Portable Mode**, and in **Installed Mode** supports configurable **launch startup delay** (`Immediate`, `10s`, `30s`, `1m`) plus a fully localized KO/EN/JA 3-tab `⚙ Settings` & Task Scheduler dialog (including standalone `--settings` language switching).
 - **Inno Setup Installer (`installer.iss`)**: Supports Korean, English, and Japanese, writes `installed.marker`, installs a Start Menu `--settings` shortcut, performs 6-step clean reinstall, registers firewall rules, and automatically removes the `DiskCleanupAuto` scheduled task on uninstall (`DelSchTask`).
 - **Web Preview Server (`server.js`)**: Automatically detects `navigator.language` and dynamically translates UI sections and generated `.bat` / `.ps1` script comments.
 

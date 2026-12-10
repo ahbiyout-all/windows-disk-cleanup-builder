@@ -17,7 +17,7 @@ Win32 커널 동기화 `cleanmgr.exe`(`VolumeCaches` 레지스트리 `StateFlags
 ## ✨ 주요 기능 (`v1.7.0`)
 - **🔀 포터블 안전 자동 모드 vs 설치(Installed) 환경설정 듀얼 모드**:
   - **포터블 모드**: 설정 파일을 기록하지 않는 Zero-Footprint 구조로, 안전성이 검증된 기본 프리셋(VolumeCaches, 멀티 드라이브 휴지통, DISM 컴포넌트 정리, Storage Sense, `Windows.old` Safe-Guard 건너뛰기)을 자동 진행합니다.
-  - **설치(Installed) 모드**: 설치 마커(`installed.marker`)를 자동 감지하여 저장된 `%ProgramData%\DiskCleanupAuto\config.json` 설정으로 즉시 실행하고, 헤더 `⚙ 환경설정` 버튼 및 시작 메뉴 `--settings` 바로가기로 **정리 항목 온오프·드라이브 범위·동작 옵션·Windows 작업 스케줄러(매일/매주/매월)**를 통합 관리합니다.
+  - **설치(Installed) 모드**: 설치 마커(`installed.marker`)를 자동 감지하여 저장된 `%ProgramData%\DiskCleanupAuto\config.json` 설정으로 즉시 또는 설정된 지연 시간(`즉시`/`10초`/`30초`/`1분`) 후 자동 실행하며, 한/영/일 완전 현지화된 3탭 `⚙ 환경설정` 창 및 `--settings` 단독 바로가기로 **정리 항목 15종·드라이브 범위·시작 지연·작업 스케줄러(매일/매주/매월)**를 통합 관리합니다.
 - **🧼 Windows 11 Storage Sense & DISM `/StartComponentCleanup` 강화**:
   - System32 `Dism.exe /Online /Cleanup-Image /StartComponentCleanup /Quiet`로 WinSxS 구버전 컴포넌트 캐시를 정리하고, Windows 11 Storage Sense(`SilentCleanup`) 및 배달 최적화·임시 캐시를 함께 비웁니다.
 - **💽 멀티 드라이브 지원 & 정리 전 예상 용량 미리보기**:
