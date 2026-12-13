@@ -469,6 +469,7 @@ TRANSLATIONS = {
         "set_opt_recycle": "휴지통 직접 비우기 (SHEmptyRecycleBinW)",
         "set_opt_dism": "Windows 11 DISM 컴포넌트 정리 (/StartComponentCleanup)",
         "set_opt_storage_sense": "Windows 11 Storage Sense · 배달 최적화 캐시 정리",
+        "set_open_storagesense": "🪟 Windows 11 스토리지 센스(저장 공간) 시스템 설정 열기",
         "set_opt_winold": "Windows.old 안전 가드레일 검사 및 강제 정리",
         "set_drive_label": "대상 드라이브 범위:",
         "set_drive_all": "모든 로컬 고정 드라이브 (C:, D: 등 전체)",
@@ -613,6 +614,7 @@ TRANSLATIONS = {
         "set_opt_recycle": "Empty Recycle Bin directly (SHEmptyRecycleBinW)",
         "set_opt_dism": "Windows 11 DISM Component Cleanup (/StartComponentCleanup)",
         "set_opt_storage_sense": "Windows 11 Storage Sense & Delivery Optimization cache",
+        "set_open_storagesense": "🪟 Open Windows 11 Storage Sense System Settings",
         "set_opt_winold": "Windows.old Safe-Guard scan & forced purge",
         "set_drive_label": "Target Drive Scope:",
         "set_drive_all": "All Local Fixed Drives (C:, D:, etc.)",
@@ -757,6 +759,7 @@ TRANSLATIONS = {
         "set_opt_recycle": "ごみ箱を直接空にする (SHEmptyRecycleBinW)",
         "set_opt_dism": "Windows 11 DISM コンポーネント整理 (/StartComponentCleanup)",
         "set_opt_storage_sense": "Windows 11 ストレージセンサー・配信最適化キャッシュ整理",
+        "set_open_storagesense": "🪟 Windows 11 ストレージセンサー設定を開く",
         "set_opt_winold": "Windows.old 安全ガードレール検査・強制削除",
         "set_drive_label": "対象ドライブ範囲:",
         "set_drive_all": "すべてのローカル固定ドライブ (C:, D: 等)",
@@ -2586,6 +2589,29 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
             opt_cb.pack(fill="x", pady=1)
             opt_checks.append((opt_cb, t_key))
 
+        def _open_windows_storage_sense():
+            try:
+                os.system("start ms-settings:storagesense")
+            except Exception:
+                try:
+                    subprocess.Popen(["cmd.exe", "/c", "start", "ms-settings:storagesense"], shell=False)
+                except Exception:
+                    pass
+
+        btn_open_ss = tk.Button(
+            tab1,
+            text=tr("set_open_storagesense"),
+            font=("Segoe UI", 8, "bold"),
+            bg="#f0fdf4",
+            fg="#166534",
+            relief="flat",
+            padx=10,
+            pady=5,
+            command=_open_windows_storage_sense,
+            cursor="hand2",
+        )
+        btn_open_ss.pack(anchor="w", pady=(8, 4))
+
         # --- Tab 2: Drives & Behavior ---
         def _build_delay_maps():
             d_map = {d: get_startup_delay_label(d) for d in VALID_STARTUP_DELAYS}
@@ -2679,7 +2705,37 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
         lbl_time = tk.Label(t_row, text=tr("set_sched_time"), bg="#ffffff", font=("Segoe UI", 8))
         lbl_time.pack(side="left")
         var_time = tk.StringVar(value=sched["time"])
-        tk.Entry(t_row, textvariable=var_time, width=22).pack(side="right")
+
+        def _on_time_mousewheel(event):
+            try:
+                delta = 1 if (getattr(event, "delta", 0) > 0 or getattr(event, "num", 0) == 4) else (-1 if (getattr(event, "delta", 0) < 0 or getattr(event, "num", 0) == 5) else 0)
+                if not delta:
+                    return
+                cur_val = var_time.get().strip()
+                parts = cur_val.split(":")
+                hh, mm = 3, 0
+                if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                    hh = max(0, min(23, int(parts[0])))
+                    mm = max(0, min(59, int(parts[1])))
+                is_shift = (getattr(event, "state", 0) & 0x0001) != 0
+                if is_shift:
+                    total_mins = (hh * 60 + mm + (delta * 30)) % (24 * 60)
+                    hh = total_mins // 60
+                    mm = total_mins % 60
+                else:
+                    hh = (hh + delta) % 24
+                var_time.set(f"{hh:02d}:{mm:02d}")
+            except Exception:
+                pass
+            return "break"
+
+        time_entry = tk.Entry(t_row, textvariable=var_time, width=22)
+        time_entry.pack(side="right")
+        time_entry.bind("<MouseWheel>", _on_time_mousewheel)
+        time_entry.bind("<Button-4>", _on_time_mousewheel)
+        time_entry.bind("<Button-5>", _on_time_mousewheel)
+        t_row.bind("<MouseWheel>", _on_time_mousewheel)
+        lbl_time.bind("<MouseWheel>", _on_time_mousewheel)
 
         is_reg = query_windows_scheduler_status()
         sched_status_state = {"registered": is_reg}
@@ -2807,6 +2863,7 @@ def show_settings_dialog(root, active_profile, on_saved_cb=None, standalone=Fals
                 cb_w.config(text=get_cleanup_item_label(it))
             for opt_cb, t_key in opt_checks:
                 opt_cb.config(text=tr(t_key))
+            btn_open_ss.config(text=tr("set_open_storagesense"))
 
             lbl_drive.config(text=tr("set_drive_label"))
             rb_drive_all.config(text=tr("set_drive_all"))
