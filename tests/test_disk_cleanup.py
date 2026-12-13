@@ -148,9 +148,9 @@ class TestRuntimeModesAndConfig(unittest.TestCase):
             self.assertEqual(loaded["schedule"]["monthday"], 28)
             self.assertEqual(loaded["schedule"]["time"], "04:30")
 
-            # Verify invalid startup_delay_sec falls back safely to 0 and valid delays persist
-            self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": 999})["startup_delay_sec"], 0)
-            self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": "bad"})["startup_delay_sec"], 0)
+            # Verify invalid startup_delay_sec falls back safely to default 10 and valid delays persist
+            self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": 999})["startup_delay_sec"], 10)
+            self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": "bad"})["startup_delay_sec"], 10)
             for valid_delay in gui.VALID_STARTUP_DELAYS:
                 self.assertEqual(gui.normalize_profile_config({"startup_delay_sec": valid_delay})["startup_delay_sec"], valid_delay)
 
@@ -163,7 +163,7 @@ class TestRuntimeModesAndConfig(unittest.TestCase):
             portable_ctx = {"mode": "portable", "open_settings": False}
             settings_ctx = {"mode": "installed", "open_settings": True}
             installed_ctx = {"mode": "installed", "open_settings": False}
-            self.assertEqual(gui.should_show_autostart_popup(portable_ctx, {"startup_delay_sec": 30}), (False, 0))
+            self.assertEqual(gui.should_show_autostart_popup(portable_ctx, {"startup_delay_sec": 30}), (True, 30))
             self.assertEqual(gui.should_show_autostart_popup(settings_ctx, {"startup_delay_sec": 30}), (False, 0))
             self.assertEqual(gui.should_show_autostart_popup(installed_ctx, {"startup_delay_sec": 0}), (False, 0))
             self.assertEqual(gui.should_show_autostart_popup(installed_ctx, {"startup_delay_sec": 999}), (False, 0))
@@ -173,11 +173,15 @@ class TestRuntimeModesAndConfig(unittest.TestCase):
                     gui.should_show_autostart_popup(installed_ctx, {"startup_delay_sec": valid_delay}),
                     (True, valid_delay),
                 )
+                self.assertEqual(
+                    gui.should_show_autostart_popup(portable_ctx, {"startup_delay_sec": valid_delay}),
+                    (True, valid_delay),
+                )
 
     def test_portable_safe_profile_defaults(self):
         prof = gui.get_portable_safe_profile()
         self.assertEqual(prof["enabled_volume_items"], gui.CLEANUP_ITEMS)
-        self.assertEqual(prof["startup_delay_sec"], 0)
+        self.assertEqual(prof["startup_delay_sec"], 10)
         self.assertTrue(prof["enable_recycle_bin"])
         self.assertTrue(prof["enable_dism_cleanup"])
         self.assertTrue(prof["enable_storage_sense_cache"])

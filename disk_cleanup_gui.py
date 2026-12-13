@@ -834,7 +834,7 @@ def get_portable_safe_profile():
         "enable_storage_sense_cache": True,
         "enable_windows_old_cleanup": True,
         "drive_scope": "all_fixed",
-        "startup_delay_sec": 0,
+        "startup_delay_sec": 10,
         "auto_close_sec": AUTO_CLOSE_SEC,
         "play_sound": True,
         "check_updates": True,
@@ -967,8 +967,9 @@ def resolve_launch_action(runtime_ctx):
 
 
 def should_show_autostart_popup(runtime_ctx, profile):
-    """설치 모드 자동 실행 시 대기시간 안내·취소 팝업 표시 여부와 대기 시간(초)을 반환합니다."""
-    if resolve_launch_action(runtime_ctx) != "installed_autostart":
+    """설치 및 포터블 자동 실행 시 대기시간 안내·취소 팝업 표시 여부와 대기 시간(초)을 반환합니다."""
+    action = resolve_launch_action(runtime_ctx)
+    if action not in ("installed_autostart", "portable_autostart"):
         return (False, 0)
     try:
         delay_sec = int((profile or {}).get("startup_delay_sec", 0))
